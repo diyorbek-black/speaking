@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SpeakUp 1.0</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -152,7 +153,20 @@
       <div class="brand" id="topTitle">SpeakUp 1.0</div>
       <button class="pill-btn" id="queueBtn" onclick="flushQueue()">Sync: 0</button>
     </div>
+<div id="authModal" class="exam-screen" style="z-index:80;">
+  <div class="card" style="max-width:420px;margin:60px auto;">
+    <div style="font-size:22px;font-weight:700;">Sign in</div>
+    <div class="muted" style="margin:6px 0 14px;">Continue with Google, then enter your display name.</div>
+    <div id="googleBtnWrap" style="margin-bottom:14px;"></div>
 
+    <div id="nameStep" class="hidden">
+      <label class="muted" for="displayNameInput">Your name</label>
+      <input id="displayNameInput" type="text" placeholder="Enter your name"
+             style="width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
+      <button class="btn btn-cream" style="margin-top:12px;" onclick="saveDisplayName()">Save name</button>
+    </div>
+  </div>
+</div>
     <!-- HOME -->
     <section id="tab-home">
       <div class="muted" id="greetingLabel">Good afternoon,</div>
