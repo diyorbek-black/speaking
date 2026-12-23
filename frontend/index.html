@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SpeakUp 1.0</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #0f1722;
@@ -15,10 +15,8 @@
       --text: #f3eee4;
       --muted: #9fb0c4;
       --accent: #e5484d;
-      --accent-soft: rgba(229, 72, 77, 0.16);
       --cream: #efe8da;
       --cream-text: #111822;
-      --ok: #34c759;
       --radius: 18px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -31,10 +29,7 @@
       padding-bottom: 84px;
     }
     .app { max-width: 520px; margin: 0 auto; padding: 16px 16px 28px; }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 18px;
-    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
     .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
     .pill-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text);
@@ -69,9 +64,8 @@
     }
     .btn {
       width: 100%; border: none; border-radius: 14px; padding: 13px 14px;
-      font-size: 15px; font-weight: 600; cursor: pointer; transition: transform .08s ease, opacity .15s;
+      font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    .btn:active { transform: scale(0.98); }
     .btn-cream { background: var(--cream); color: var(--cream-text); }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-red { background: var(--accent); color: #fff; }
@@ -117,14 +111,12 @@
     .exam-screen.open { display: block; }
     .timer-big { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .wave { display: flex; align-items: center; gap: 4px; height: 34px; justify-content: center; margin: 12px 0; }
-    .wave span {
-      width: 4px; height: 8px; border-radius: 999px; background: var(--accent);
-      transition: height .12s ease;
+    .wave span { width: 4px; height: 8px; border-radius: 999px; background: var(--accent); transition: height .12s ease; }
+    textarea, input[type="text"] {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 15px;
     }
-    textarea {
-      width: 100%; min-height: 92px; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 14px; resize: vertical;
-    }
+    textarea { min-height: 92px; resize: vertical; }
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: rgba(15, 23, 34, 0.96); backdrop-filter: blur(12px);
@@ -139,7 +131,7 @@
     .toast {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 90; display: none;
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 120; display: none;
     }
     .toast.show { display: block; }
     .hidden { display: none !important; }
@@ -150,36 +142,23 @@
 
   <div class="app">
     <div class="topbar">
-      <div class="brand" id="topTitle">SpeakUp 1.0</div>
+      <div class="brand">SpeakUp 1.0</div>
       <button class="pill-btn" id="queueBtn" onclick="flushQueue()">Sync: 0</button>
     </div>
-<div id="authModal" class="exam-screen" style="z-index:80;">
-  <div class="card" style="max-width:420px;margin:60px auto;">
-    <div style="font-size:22px;font-weight:700;">Sign in</div>
-    <div class="muted" style="margin:6px 0 14px;">Continue with Google, then enter your display name.</div>
-    <div id="googleBtnWrap" style="margin-bottom:14px;"></div>
 
-    <div id="nameStep" class="hidden">
-      <label class="muted" for="displayNameInput">Your name</label>
-      <input id="displayNameInput" type="text" placeholder="Enter your name"
-             style="width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
-      <button class="btn btn-cream" style="margin-top:12px;" onclick="saveDisplayName()">Save name</button>
-    </div>
-  </div>
-</div>
     <!-- HOME -->
     <section id="tab-home">
       <div class="muted" id="greetingLabel">Good afternoon,</div>
-      <div class="hero-title" id="userName">deprale</div>
-      <div class="access-badge" id="accessBadge">Access until: 19 Jan 2027 · 27 days left</div>
+      <div class="hero-title" id="userName"></div>
+      <div class="access-badge">IELTS & Multilevel Speaking</div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="muted" id="lastResultLabel">Last result</div>
-          <div class="stat-val" id="lastResultVal">No tests yet</div>
+          <div class="muted">Last result</div>
+          <div class="stat-val" id="lastResultVal">—</div>
         </div>
         <div class="card">
-          <div class="muted" id="streakLabel">Streak</div>
+          <div class="muted">Streak</div>
           <div class="stat-val" id="streakVal">0 <span class="muted">days</span></div>
         </div>
       </div>
@@ -254,15 +233,6 @@
           <div class="muted" id="resPace">Pace: 0 wpm</div>
         </div>
         <div id="criteriaList"></div>
-        <div class="card" style="background:var(--surface-2);margin-top:14px;">
-          <div class="muted">Work on next</div>
-          <div style="font-weight:700;margin-top:4px;" id="resNextArea">Grammar</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="muted">Most frequent mistakes</div>
-        <div id="mistakesList" style="margin-top:8px;"></div>
       </div>
 
       <div class="section-label">ANSWERS</div>
@@ -280,8 +250,8 @@
       <div class="hero-title">Recordings</div>
       <div id="recordingsList"></div>
       <div class="row" style="margin-top:12px;">
-        <button class="btn btn-ghost btn-sm" id="prevPageBtn" onclick="changePage(-1)">Prev</button>
-        <button class="btn btn-ghost btn-sm" id="nextPageBtn" onclick="changePage(1)">Next</button>
+        <button class="btn btn-ghost btn-sm" onclick="changePage(-1)">Prev</button>
+        <button class="btn btn-ghost btn-sm" onclick="changePage(1)">Next</button>
       </div>
     </section>
 
@@ -289,12 +259,15 @@
     <section id="tab-profile" class="hidden">
       <div class="hero-title">Profile & Settings</div>
       <div class="card">
-        <div style="font-size:20px;font-weight:700;" id="profName">deprale</div>
-        <div class="muted" id="profHandle">@depralee</div>
+        <div style="font-size:20px;font-weight:700;" id="profName"></div>
+        <div class="muted" id="profHandle">—</div>
         <div style="margin-top:14px;font-size:14px;line-height:1.9;">
-          <div>Telegram ID: <strong id="profId">8284789679</strong></div>
-          <div>Member since: <strong id="profSince">20 Dec, 13:55</strong></div>
-          <div>Access until: <strong id="profUntil">19 Jan 2027, 13:56</strong></div>
+          <div>ID: <strong id="profId">—</strong></div>
+          <div>Email: <strong id="profEmail">—</strong></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-ghost btn-sm" onclick="openNameOnlyModal()">Change name</button>
+          <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign out</button>
         </div>
       </div>
 
@@ -305,12 +278,31 @@
           <button id="langUz" onclick="setLang('uz')">O'zbekcha</button>
         </div>
       </div>
-
-      <div class="card">
-        <div class="section-label" style="margin-top:0;">THEME</div>
-        <div class="btn btn-ghost" style="text-align:left;">Dark</div>
-      </div>
     </section>
+  </div>
+
+  <!-- AUTH MODAL (Google + Ism kiritish) -->
+  <div id="authModal" class="exam-screen" style="z-index:80;">
+    <div class="card" style="max-width:420px;margin:60px auto;">
+      <div style="font-size:24px;font-weight:700;" id="authTitle">Sign in</div>
+      <div class="muted" style="margin:6px 0 16px;" id="authSub">Continue with Google to save your progress.</div>
+
+      <div id="googleStep">
+        <div id="googleBtnWrap" style="display:flex;justify-content:center;margin-bottom:12px;"></div>
+        <div class="muted" style="text-align:center;margin-top:8px;">
+          If Google button doesn't open inside Telegram, open this site in Chrome.
+        </div>
+        <button class="btn btn-ghost" style="margin-top:12px;" onclick="window.open('https://speaking-ol7l.onrender.com', '_blank')">
+          Open in browser
+        </button>
+      </div>
+
+      <div id="nameStep" class="hidden">
+        <label class="muted" for="displayNameInput">Enter your name</label>
+        <input id="displayNameInput" type="text" placeholder="Your name" style="margin-top:8px;" />
+        <button class="btn btn-cream" style="margin-top:12px;" onclick="saveDisplayName()">Save & Continue</button>
+      </div>
+    </div>
   </div>
 
   <!-- EXAM MENU / RUNNER MODAL -->
@@ -324,7 +316,7 @@
     <div id="examMenuBox" class="card">
       <div style="font-size:22px;font-weight:700;" id="menuExamTitle">IELTS Speaking</div>
       <div class="muted" id="menuExamSub" style="margin-bottom:14px;">Band 0–9</div>
-      <button class="btn btn-cream" id="startFullBtn" onclick="startSequence('full')">Start full mock</button>
+      <button class="btn btn-cream" onclick="startSequence('full')">Start full mock</button>
       <div class="section-label">PRACTISE BY PART</div>
       <div class="card" style="background:var(--surface-2);cursor:pointer;" onclick="startSequence(1)">
         <strong>Part 1</strong><div class="muted">Introduction and familiar topics · 30 s per answer</div>
@@ -339,7 +331,7 @@
 
     <div id="examRunBox" class="hidden">
       <div class="card">
-        <div class="muted" id="runPartBadge">PART 1 · IELTS · 30 S PER ANSWER</div>
+        <div class="muted" id="runPartBadge">PART 1 · IELTS · 30 S</div>
         <div style="font-size:24px;font-weight:700;margin-top:8px;" id="runQuestion"></div>
         <div class="muted" id="runTopic" style="margin-top:6px;"></div>
         <ul id="runBullets" style="margin:12px 0 0 18px;color:var(--cream);line-height:1.6;"></ul>
@@ -355,7 +347,7 @@
         <div class="timer-big" id="timerVal">5</div>
         <div class="wave" id="waveBars"></div>
         <button class="btn btn-cream" id="recordBtn" onclick="toggleRecording()">Record answer</button>
-        <div class="muted" style="margin-top:10px;" id="recordHint">Speak for at least a few seconds.</div>
+        <div class="muted" style="margin-top:10px;">Speak for at least a few seconds.</div>
       </div>
     </div>
   </div>
@@ -380,10 +372,6 @@
           { id: 102, topic: 'Hometown', q: 'Where are you from, and what do you like most about it?', sec: 30 },
           { id: 103, topic: 'Parks', q: 'Do you like to go to parks?', sec: 30 },
           { id: 104, topic: 'Travelling', q: 'Do you like travelling?', sec: 30 },
-          { id: 105, topic: 'Reading', q: 'What kind of books do you enjoy reading?', sec: 30 },
-          { id: 106, topic: 'Music', q: 'What type of music do you listen to when studying?', sec: 30 },
-          { id: 107, topic: 'Weather', q: 'What is your favourite season of the year?', sec: 30 },
-          { id: 108, topic: 'Work', q: 'Do you prefer working alone or in a team?', sec: 30 },
         ],
         2: [
           {
@@ -392,11 +380,8 @@
           }
         ],
         3: [
-          { id: 301, topic: 'Making friends, meeting people', q: 'What do you think of making friends online?', sec: 60 },
-          { id: 302, topic: 'Travel', q: 'How has international travel changed over the last 20 years?', sec: 60 },
-          { id: 303, topic: 'Education', q: 'Should universities focus more on practical skills or theory?', sec: 60 },
-          { id: 304, topic: 'Technology', q: 'How does AI affect creative professions?', sec: 60 },
-          { id: 305, topic: 'Community', q: 'Why are public spaces important in big cities?', sec: 60 },
+          { id: 301, topic: 'Making friends', q: 'What do you think of making friends online?', sec: 60 },
+          { id: 302, topic: 'Education', q: 'Should universities focus more on practical skills or theory?', sec: 60 },
         ]
       },
       multilevel: {
@@ -407,12 +392,9 @@
     };
 
     const state = {
-      lang: 'en',
       exam: 'ielts',
-      mode: 'full_mock',
       resultsExam: 'ielts',
       resultsPart: null,
-      queue: [],
       questions: [],
       qIndex: 0,
       sessionId: null,
@@ -422,18 +404,11 @@
       timerId: null,
       elapsed: 0,
       page: 0,
-      recordings: [
-        { id: 1, part: 1, exam_type: 'ielts', score: 4.5, question_text: 'Do you like to go to parks?', duration_seconds: 30, word_count: 63, mistakes: 6, session_date: '21 Dec · 11:42' },
-        { id: 2, part: 1, exam_type: 'ielts', score: 5.5, question_text: 'Do you like travelling?', duration_seconds: 5, word_count: 8, mistakes: 0, session_date: '21 Dec · 11:40' },
-      ]
+      recordings: []
     };
 
-    // Wave bars
     const waveEl = document.getElementById('waveBars');
-    for (let i = 0; i < 16; i++) {
-      const s = document.createElement('span');
-      waveEl.appendChild(s);
-    }
+    for (let i = 0; i < 16; i++) waveEl.appendChild(document.createElement('span'));
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -443,15 +418,97 @@
       toast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    function getAuthHeaders(extra = {}) {
+      const h = Object.assign({}, extra);
+      const jwt = localStorage.getItem('app_jwt');
+      if (jwt) h['Authorization'] = 'Bearer ' + jwt;
+      if (initData) h['x-telegram-init-data'] = initData;
+      return h;
+    }
+
     async function api(path, opts = {}) {
-      const headers = Object.assign({}, opts.headers || {});
-      if (initData) headers['x-telegram-init-data'] = initData;
+      const headers = getAuthHeaders(opts.headers || {});
       const res = await fetch(path, Object.assign({}, opts, { headers }));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }
 
-    // IndexedDB backup for recordings
+    function applyUserProfile(u) {
+      const name = (u?.first_name || localStorage.getItem('display_name') || '').trim();
+      if (name) {
+        localStorage.setItem('display_name', name);
+        document.getElementById('userName').textContent = name;
+        document.getElementById('profName').textContent = name;
+      }
+      if (u?.username) document.getElementById('profHandle').textContent = '@' + u.username;
+      if (u?.telegram_id) document.getElementById('profId').textContent = u.telegram_id;
+      if (u?.email) document.getElementById('profEmail').textContent = u.email;
+    }
+
+    function openAuthModal(showNameStep) {
+      document.getElementById('authModal').classList.add('open');
+      document.getElementById('googleStep').classList.toggle('hidden', showNameStep);
+      document.getElementById('nameStep').classList.toggle('hidden', !showNameStep);
+      document.getElementById('authTitle').textContent = showNameStep ? 'What is your name?' : 'Sign in';
+      document.getElementById('authSub').textContent = showNameStep
+        ? 'This name will appear on your Home and Profile pages.'
+        : 'Continue with Google to save your progress.';
+    }
+
+    function openNameOnlyModal() {
+      document.getElementById('displayNameInput').value = localStorage.getItem('display_name') || '';
+      openAuthModal(true);
+    }
+
+    async function handleGoogleCredential(response) {
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Google auth failed');
+        localStorage.setItem('app_jwt', data.token);
+        applyUserProfile(data.user);
+        document.getElementById('displayNameInput').value = data.user?.first_name || '';
+        openAuthModal(true);
+      } catch (e) {
+        toast('Google login error: ' + e.message);
+      }
+    }
+
+    async function saveDisplayName() {
+      const name = document.getElementById('displayNameInput').value.trim();
+      if (!name) return toast('Please enter your name');
+      localStorage.setItem('display_name', name);
+      document.getElementById('userName').textContent = name;
+      document.getElementById('profName').textContent = name;
+
+      if (localStorage.getItem('app_jwt') || initData) {
+        try {
+          const u = await api('/api/auth/profile', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ display_name: name })
+          });
+          applyUserProfile(u);
+        } catch (_) {}
+      }
+      document.getElementById('authModal').classList.remove('open');
+      toast('Saved!');
+    }
+
+    function signOut() {
+      localStorage.removeItem('app_jwt');
+      localStorage.removeItem('display_name');
+      document.getElementById('userName').textContent = '';
+      document.getElementById('profName').textContent = '';
+      document.getElementById('profEmail').textContent = '—';
+      openAuthModal(false);
+    }
+
+    // IndexedDB offline backup
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open('speakup_db', 1);
@@ -462,8 +519,7 @@
     }
     async function savePendingRecording(item) {
       const db = await openDB();
-      const tx = db.transaction('pending', 'readwrite');
-      tx.objectStore('pending').add(item);
+      db.transaction('pending', 'readwrite').objectStore('pending').add(item);
       await updateQueueCount();
     }
     async function updateQueueCount() {
@@ -472,14 +528,12 @@
         const req = db.transaction('pending').objectStore('pending').getAll();
         req.onsuccess = () => r(req.result || []);
       });
-      state.queue = all;
       document.getElementById('queueBtn').textContent = `Sync: ${all.length}`;
     }
     async function flushQueue() {
-      if (!initData) return toast('Telegram ichida sinxronlanadi');
+      if (!initData && !localStorage.getItem('app_jwt')) return toast('Sign in first');
       const db = await openDB();
-      const tx = db.transaction('pending', 'readwrite');
-      const store = tx.objectStore('pending');
+      const store = db.transaction('pending', 'readwrite').objectStore('pending');
       const all = await new Promise(r => { const q = store.getAll(); q.onsuccess = () => r(q.result || []); });
       for (const item of all) {
         try {
@@ -504,25 +558,21 @@
     }
 
     function setLang(lang) {
-      state.lang = lang;
       document.getElementById('langEn').classList.toggle('active', lang === 'en');
       document.getElementById('langUz').classList.toggle('active', lang === 'uz');
       document.getElementById('greetingLabel').textContent = lang === 'uz' ? 'Xayrli kun,' : 'Good afternoon,';
       document.getElementById('chooseExamLabel').textContent = lang === 'uz' ? 'IMTIHONNI TANLANG' : 'CHOOSE YOUR EXAM';
-      toast(lang === 'uz' ? "O'zbekcha tanlandi" : 'English selected');
     }
 
-    function openExamMenu(exam, mode) {
+    function openExamMenu(exam) {
       state.exam = exam;
-      state.mode = mode;
       document.getElementById('examHeaderTitle').textContent = exam === 'ielts' ? 'IELTS Speaking' : 'Multilevel Speaking';
       document.getElementById('menuExamTitle').textContent = exam === 'ielts' ? 'IELTS Speaking' : 'Multilevel Speaking';
-      document.getElementById('menuExamSub').textContent = exam === 'ielts' ? 'Band 0–9 · Full mock test · 14 answers' : 'Score 0–75 · CEFR';
+      document.getElementById('menuExamSub').textContent = exam === 'ielts' ? 'Band 0–9' : 'Score 0–75 · CEFR';
       document.getElementById('examMenuBox').classList.remove('hidden');
       document.getElementById('examRunBox').classList.add('hidden');
       document.getElementById('examScreen').classList.add('open');
     }
-
     function closeExam() {
       stopTimer();
       stopMediaTracks();
@@ -531,18 +581,12 @@
 
     async function startSequence(partOrFull) {
       const bank = BANK[state.exam];
-      if (partOrFull === 'full') {
-        state.questions = [
-          ...bank[1].map(x => ({ ...x, part: 1 })),
-          ...bank[2].map(x => ({ ...x, part: 2 })),
-          ...bank[3].map(x => ({ ...x, part: 3 })),
-        ];
-      } else {
-        state.questions = (bank[partOrFull] || bank[1]).map(x => ({ ...x, part: partOrFull }));
-      }
+      state.questions = partOrFull === 'full'
+        ? [...bank[1].map(x => ({ ...x, part: 1 })), ...bank[2].map(x => ({ ...x, part: 2 })), ...bank[3].map(x => ({ ...x, part: 3 }))]
+        : (bank[partOrFull] || bank[1]).map(x => ({ ...x, part: partOrFull }));
       state.qIndex = 0;
 
-      if (initData) {
+      if (initData || localStorage.getItem('app_jwt')) {
         try {
           const s = await api('/api/sessions', {
             method: 'POST',
@@ -552,7 +596,6 @@
           state.sessionId = s.id;
         } catch (_) {}
       }
-
       document.getElementById('examMenuBox').classList.add('hidden');
       document.getElementById('examRunBox').classList.remove('hidden');
       loadQuestion();
@@ -561,17 +604,11 @@
     function loadQuestion() {
       stopTimer();
       const item = state.questions[state.qIndex];
-      if (!item) {
-        closeExam();
-        toast('Test completed!');
-        switchTab('results');
-        return;
-      }
+      if (!item) { closeExam(); toast('Test completed!'); switchTab('results'); return; }
       document.getElementById('examProgress').textContent = `${state.qIndex + 1} / ${state.questions.length}`;
       document.getElementById('runPartBadge').textContent = `PART ${item.part} · ${state.exam.toUpperCase()} · ${item.sec} S`;
       document.getElementById('runQuestion').textContent = item.q;
       document.getElementById('runTopic').textContent = item.topic ? `Topic: ${item.topic}` : '';
-
       const ul = document.getElementById('runBullets');
       ul.innerHTML = '';
       if (item.bullets) item.bullets.forEach(b => { const li = document.createElement('li'); li.textContent = b; ul.appendChild(li); });
@@ -582,27 +619,19 @@
       recBtn.textContent = 'Record answer';
       state.recording = false;
 
-      if (item.part === 1) {
-        runCountdown(5, 'Get ready', () => startRecording(item.sec));
-      } else if (item.part === 2) {
-        runCountdown(item.prep || 60, 'Preparation', () => startRecording(item.sec));
-      } else {
+      if (item.part === 1) runCountdown(5, 'Get ready', () => startRecording(item.sec));
+      else if (item.part === 2) runCountdown(item.prep || 60, 'Preparation', () => startRecording(item.sec));
+      else {
         document.getElementById('timerPhase').textContent = 'Ready';
         document.getElementById('timerVal').textContent = formatSec(item.sec);
       }
     }
 
     function formatSec(s) {
-      const m = Math.floor(s / 60);
-      const r = s % 60;
+      const m = Math.floor(s / 60), r = s % 60;
       return m ? `${m}:${String(r).padStart(2, '0')}` : `${r}`;
     }
-
-    function stopTimer() {
-      clearInterval(state.timerId);
-      state.timerId = null;
-    }
-
+    function stopTimer() { clearInterval(state.timerId); state.timerId = null; }
     function runCountdown(seconds, label, onDone) {
       let left = seconds;
       document.getElementById('timerPhase').textContent = label;
@@ -614,17 +643,14 @@
         if (left <= 0) { stopTimer(); onDone(); }
       }, 1000);
     }
-
     async function toggleRecording() {
       const item = state.questions[state.qIndex];
       if (!state.recording) await startRecording(item.sec);
       else await stopAndSubmit();
     }
-
     function stopMediaTracks() {
       if (state.recorder?.stream) state.recorder.stream.getTracks().forEach(t => t.stop());
     }
-
     async function startRecording(maxSec) {
       if (state.recording) return;
       try {
@@ -649,9 +675,7 @@
           left -= 1;
           state.elapsed += 1;
           document.getElementById('timerVal').textContent = formatSec(Math.max(0, left));
-          waveEl.querySelectorAll('span').forEach(sp => {
-            sp.style.height = (6 + Math.random() * 26) + 'px';
-          });
+          waveEl.querySelectorAll('span').forEach(sp => { sp.style.height = (6 + Math.random() * 26) + 'px'; });
           if (left <= 0) stopAndSubmit();
         }, 1000);
       } catch (err) {
@@ -674,27 +698,17 @@
       stopMediaTracks();
       state.recording = false;
 
-      if (blob.size < 200) {
-        toast('Empty recording — try again');
-        loadQuestion();
-        return;
-      }
+      if (blob.size < 200) { toast('Empty recording — try again'); loadQuestion(); return; }
 
       const estWords = Math.max(5, Math.round((duration / 60) * 115));
-      const newRec = {
-        id: Date.now(),
-        part: item.part,
-        exam_type: state.exam,
-        score: state.exam === 'ielts' ? 5.5 : 48,
-        question_text: item.q,
-        duration_seconds: duration,
-        word_count: estWords,
-        mistakes: 2,
+      state.recordings.unshift({
+        id: Date.now(), part: item.part, exam_type: state.exam,
+        score: state.exam === 'ielts' ? 5.5 : 48, question_text: item.q,
+        duration_seconds: duration, word_count: estWords,
         session_date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      state.recordings.unshift(newRec);
+      });
 
-      if (initData) {
+      if (initData || localStorage.getItem('app_jwt')) {
         try {
           const ans = await api('/api/answers', {
             method: 'POST',
@@ -714,9 +728,8 @@
           toast('Saved offline — will sync');
         }
       } else {
-        toast('Saved locally (preview mode)');
+        toast('Saved locally');
       }
-
       state.qIndex += 1;
       loadQuestion();
     }
@@ -733,7 +746,6 @@
       el.classList.add('active');
       renderResults();
     }
-
     function renderResults() {
       const list = state.recordings.filter(r => r.exam_type === state.resultsExam && (!state.resultsPart || r.part === state.resultsPart));
       const totalSec = list.reduce((a, b) => a + (b.duration_seconds || 0), 0);
@@ -741,25 +753,18 @@
       const best = list.length ? Math.max(...list.map(r => Number(r.score || 0))).toFixed(1) : '0.0';
 
       document.getElementById('resAnswers').textContent = list.length;
-      document.getElementById('resTime').textContent = Math.max(1, Math.round(totalSec / 60)) + 'm';
+      document.getElementById('resTime').textContent = Math.max(0, Math.round(totalSec / 60)) + 'm';
       document.getElementById('resAvg').textContent = avg;
       document.getElementById('resBest').textContent = 'Best: ' + best;
-      document.getElementById('resPace').textContent = 'Pace: 115 wpm';
+      document.getElementById('resPace').textContent = list.length ? 'Pace: 115 wpm' : 'Pace: 0 wpm';
 
-      const criteria = [
-        ['Grammar', 5.0], ['Vocabulary', 5.0], ['Fluency', 5.5], ['Coherence', 5.0], ['Pronunciation', 5.5]
-      ];
+      const criteria = [['Grammar', 5.0], ['Vocabulary', 5.0], ['Fluency', 5.5], ['Coherence', 5.0], ['Pronunciation', 5.5]];
       document.getElementById('criteriaList').innerHTML = criteria.map(([name, val]) => `
         <div class="crit-row">
           <div class="crit-top"><span>${name}</span><strong>${val.toFixed(1)}</strong></div>
           <div class="bar-track"><div class="bar-fill" style="width:${(val / 9) * 100}%"></div></div>
         </div>
       `).join('');
-
-      document.getElementById('mistakesList').innerHTML = `
-        <div class="crit-row"><div class="crit-top"><span>Grammar</span><strong>4</strong></div><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div></div>
-        <div class="crit-row"><div class="crit-top"><span>Vocabulary</span><strong>1</strong></div><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div></div>
-      `;
 
       document.getElementById('resAnswersList').innerHTML = list.map(r => `
         <div class="rec-card">
@@ -768,32 +773,13 @@
             <div class="score-badge">${r.score}</div>
           </div>
           <div style="margin-top:8px;">${r.question_text}</div>
-          <div class="muted" style="margin-top:6px;">${r.duration_seconds}s · ${r.word_count} words · ${r.mistakes} mistakes</div>
+          <div class="muted" style="margin-top:6px;">${r.duration_seconds}s · ${r.word_count} words</div>
         </div>
       `).join('') || '<div class="muted">No answers yet.</div>';
-
-      // Trend canvas
-      const canvas = document.getElementById('trendCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const pts = list.slice(0, 30).reverse().map(r => Number(r.score || 0));
-      if (pts.length > 1) {
-        ctx.strokeStyle = '#efe8da';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        pts.forEach((v, i) => {
-          const x = (i / (pts.length - 1)) * (canvas.width - 24) + 12;
-          const y = canvas.height - ((v / 9) * (canvas.height - 24) + 12);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-      }
     }
 
     function renderRecordings() {
-      const pageSize = 5;
-      const start = state.page * pageSize;
-      const slice = state.recordings.slice(start, start + pageSize);
+      const slice = state.recordings.slice(state.page * 5, state.page * 5 + 5);
       document.getElementById('recordingsList').innerHTML = slice.map(r => `
         <div class="rec-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -801,7 +787,6 @@
             <div class="score-badge">${r.score}</div>
           </div>
           <div style="margin-top:8px;">${r.question_text}</div>
-          <div class="muted" style="margin-top:6px;">${r.duration_seconds}s · ${r.word_count} words · ${r.mistakes} mistakes</div>
           <div class="row" style="margin-top:10px;">
             <button class="btn btn-ghost btn-sm" onclick="deleteRecording(${r.id})">Delete</button>
           </div>
@@ -811,40 +796,46 @@
 
     async function deleteRecording(id) {
       state.recordings = state.recordings.filter(r => r.id !== id);
-      if (initData) { try { await api('/api/recordings/' + id, { method: 'DELETE' }); } catch (_) {} }
+      if (initData || localStorage.getItem('app_jwt')) {
+        try { await api('/api/recordings/' + id, { method: 'DELETE' }); } catch (_) {}
+      }
       renderRecordings();
-      toast('Deleted');
     }
-
     function changePage(d) {
       const maxPage = Math.max(0, Math.ceil(state.recordings.length / 5) - 1);
       state.page = Math.min(maxPage, Math.max(0, state.page + d));
       renderRecordings();
     }
 
-    // Init Telegram user
+    // Boot
     (async function boot() {
       await updateQueueCount();
-      const u = tg?.initDataUnsafe?.user;
-      if (u) {
-        document.getElementById('userName').textContent = u.first_name || u.username || 'User';
-        document.getElementById('profName').textContent = u.first_name || 'User';
-        document.getElementById('profHandle').textContent = u.username ? '@' + u.username : '';
-        document.getElementById('profId').textContent = u.id;
-      }
-      if (initData) {
+
+      // Google Client ID ni backend'dan olish va tugmani chizish
+      try {
+        const cfg = await fetch('/api/config').then(r => r.json());
+        if (cfg.googleClientId && window.google?.accounts?.id) {
+          google.accounts.id.initialize({
+            client_id: cfg.googleClientId,
+            callback: handleGoogleCredential
+          });
+          google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), {
+            theme: 'outline', size: 'large', width: 320
+          });
+        }
+      } catch (_) {}
+
+      const savedName = localStorage.getItem('display_name');
+      if (savedName) applyUserProfile({ first_name: savedName });
+
+      if (initData || localStorage.getItem('app_jwt')) {
         try {
-          await api('/api/auth/me', { method: 'POST' });
-          const recs = await api('/api/recordings');
-          if (Array.isArray(recs) && recs.length) {
-            state.recordings = recs.map(r => ({
-              id: r.id, part: r.part || 1, exam_type: r.exam_type || 'ielts',
-              score: r.score || 5.0, question_text: r.question_text || 'Question',
-              duration_seconds: r.duration_seconds || 0, word_count: 0, mistakes: 0,
-              session_date: new Date(r.session_date || Date.now()).toLocaleDateString()
-            }));
-          }
+          const u = await api('/api/auth/me', { method: 'POST' });
+          applyUserProfile(u);
+          if (!u.first_name && !savedName) openAuthModal(true);
         } catch (_) {}
+      } else {
+        openAuthModal(false);
       }
     })();
   </script>
