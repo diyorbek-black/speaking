@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeakUp</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a;
+    --text: #f5f5f4;
+    --card: #1e293b;
+    --border: #334155;
+    --accent: #ef4444;
+    --muted: #94a3b8;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+  .page { display: none; padding: 16px; max-width: 500px; margin: 0 auto; min-height: 100vh; }
+  .page.active { display: block; }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+    padding: 8px 0; z-index: 50; }
+  .nav button { color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .nav button.active { color: var(--text); }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; margin-bottom: 12px; }
+  .btn { background: var(--text); color: #000; border-radius: 12px; padding: 10px 16px;
+    font-weight: 700; width: 100%; text-align: center; }
+  .btn.red { background: var(--accent); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .greeting { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+  .exam-card { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .exam { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .exam h3 { font-size: 16px; margin-bottom: 8px; }
+  .exam p { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+  .timer { font-size: 32px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+  .rec-box { background: var(--card); border: 2px dashed var(--border); border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 16px; }
+
+  .recordings .card { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; align-items: center; }
+  audio { width: 100%; }
+  .score { font-weight: 700; color: var(--accent); }
+
+  .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .stat-row .val { font-weight: 700; }
+
+  audio { width: 100%; margin-top: 8px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="page-home" class="page active">
+  <div class="greeting" id="home-greeting">Salom</div>
+  <div class="sub" id="home-sub">IELTS va Multilevel</div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="font-weight:700; font-size:15px;">Imtihonlar</div>
+    </div>
+    <div class="exam-card">
+      <div class="exam">
+        <h3>IELTS Speaking</h3>
+        <p>Band 0-9 &middot; Full Mock &middot; Part Practice</p>
+        <button class="btn red" onclick="startExam('ielts','mock')">IELTS Mock</button>
+        <button class="btn" style="margin-top:8px;" onclick="startExam('ielts','part')">Part Practice</button>
+      </div>
+      <div class="exam">
+        <h3>Multilevel Speaking</h3>
+        <p>Score 0-75 &middot; CEFR &middot; Full Mock &middot; Part Practice</p>
+        <button class="btn red" onclick="startExam('multilevel','mock')">Multilevel Mock</button>
+        <button class="btn" style="margin-top:8px;" onclick="startExam('multilevel','part')">Part Practice</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700; margin-bottom:8px;">Sizning estadizgiz</div>
+    <div class="stat-row"><span>Streak</span><span class="val" id="home-streak">0</span> kun</div>
+    <div class="stat-row"><span>Subskripsiya</span><span class="val" id="home-sub-exp">-</span></div>
+  </div>
+</div>
+
+<div id="page-exam" class="page hidden">
+  <div class="greeting" id="exam-title">Imtihon</div>
+  <div class="sub" id="exam-sub"></div>
+
+  <div class="rec-box">
+    <div id="exam-question" style="font-size:18px; font-weight:700; margin-bottom:12px;">Savol</div>
+    <div id="exam-bullets" style="font-size:14px; color:var(--muted); margin-bottom:12px;"></div>
+    <div class="timer" id="exam-timer">0:00</div>
+    <div style="margin-top:12px; font-size:13px; color:var(--muted);" id="exam-status">Tayyorlaning</div>
+  </div>
+
+  <div class="card">
+    <button class="btn red" id="exam-record-btn" onclick="toggleRecord()">Ro'yxatdan o'tish</button>
+    <button class="btn" id="exam-stop-btn" style="margin-top:8px;" onclick="stopRecord()" disabled>To'xtatish</button>
+    <button class="btn" id="exam-submit-btn" style="margin-top:8px;" onclick="submitAnswer()" disabled>Yuborish</button>
+  </div>
+
+  <button class="btn" style="margin-top:16px;" onclick="showPage('home')">Orqaga</button>
+</div>
+
+<div id="page-results" class="page hidden">
+  <div class="greeting">Natijalar</div>
+  <div class="sub">Baholash tarixi</div>
+  <div class="card">
+    <div class="stat-row"><span>Jami javoblar</span><span class="val" id="res-total">0</span></div>
+    <div class="stat-row"><span>Jami vaqt</span><span class="val" id="res-time">0</span> daqiqa</div>
+    <div class="stat-row"><span>O'rtacha baho</span><span class="val" id="res-avg">0</span></div>
+    <div class="stat-row"><span>Eng yaxshisi</span><span class="val" id="res-best">0</span></div>
+  </div>
+  <button class="btn" style="margin-top:16px;" onclick="showPage('home')">Orqaga</button>
+</div>
+
+<div id="page-recordings" class="page hidden">
+  <div class="greeting">Yozuvlar</div>
+  <div class="sub">Barcha javoblaringiz</div>
+  <div id="recordings-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+  <button class="btn" style="margin-top:16px;" onclick="showPage('home')">Orqaga</button>
+</div>
+
+<div id="page-profile" class="page hidden">
+  <div class="greeting">Profil</div>
+  <div class="sub">Akkaunt sozlamalari</div>
+  <div class="card">
+    <div class="stat-row"><span>Ism</span><span class="val" id="prof-name">-</span></div>
+    <div class="stat-row"><span>Telegram ID</span><span class="val" id="prof-id">-</span></div>
+    <div class="stat-row"><span>Til</span><span class="val" id="prof-lang">uz</span></div>
+    <div class="stat-row"><span>Ro'yxatdan o'tgan</span><span class="val" id="prof-joined">-</span></div>
+    <div class="stat-row"><span>Subskripsiya</span><span class="val" id="prof-sub">-</span></div>
+  </div>
+  <button class="btn red" style="margin-top:16px;" onclick="deleteAccount()">Akkauntni o'chirish</button>
+  <button class="btn" style="margin-top:8px;" onclick="showPage('home')">Orqaga</button>
+</div>
+
+<div class="nav">
+  <button onclick="showPage('home')" class="nav-item active" id="nav-home">🏠 Bosh</button>
+  <button onclick="showPage('results')" class="nav-item" id="nav-results">📊 Natija</button>
+  <button onclick="showPage('recordings')" class="nav-item" id="nav-recordings">🎙 Yozuvlar</button>
+  <button onclick="showPage('profile')" class="nav-item" id="nav-profile">👤 Profil</button>
+</div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+  tg.ready();
+
+  let user = null;
+  let mediaRecorder = null;
+  let chunks = [];
+  let timerInterval = null;
+  let seconds = 0;
+  let currentExam = null;
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+  }
+
+  async function init() {
+    const res = await fetch('/api/auth/me', {
+      headers: { 'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '' }
+    });
+    user = await res.json();
+    document.getElementById('home-greeting').textContent = 'Salom, ' + (user.first_name || 'do‘st');
+    document.getElementById('prof-name').textContent = user.first_name || '-';
+    document.getElementById('prof-id').textContent = user.telegram_id;
+    document.getElementById('prof-lang').textContent = user.language;
+    document.getElementById('prof-joined').textContent = user.membership_date;
+    document.getElementById('prof-sub').textContent = user.subscription_expires || '-';
+    loadRecordings();
+    loadResults();
+  }
+
+  async function loadRecordings() {
+    const res = await fetch('/api/recordings', {
+      headers: { 'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '' }
+    });
+    const rows = await res.json();
+    const list = document.getElementById('recordings-list');
+    list.innerHTML = '';
+    rows.forEach(r => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `
+        <audio controls src="${r.file_url}"></audio>
+        <div>
+          <div class="score">${r.score || '-'} &middot; Part ${r.part}</div>
+          <div style="font-size:13px; color:var(--muted);">${r.question_text || '-'}</div>
+          <div style="font-size:12px; color:var(--muted);">${new Date(r.uploaded_at).toLocaleString()}</div>
+        </div>
+        <button class="btn red" style="font-size:11px; padding:6px 10px;" onclick="deleteRecording(${r.id})">O'chirish</button>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  async function loadResults() {
+    const res = await fetch('/api/recordings', {
+      headers: { 'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '' }
+    });
+    const rows = await res.json();
+    document.getElementById('res-total').textContent = rows.length;
+    const scores = rows.map(r => Number(r.score || 0)).filter(Boolean);
+    document.getElementById('res-avg').textContent = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : 0;
+    document.getElementById('res-best').textContent = scores.length ? Math.max(...scores) : 0;
+    document.getElementById('res-time').textContent = Math.floor(rows.reduce((a,b)=>a+(r.duration_seconds||0),0)/60);
+  }
+
+  async function startExam(examType, mode) {
+    currentExam = { type: examType, mode };
+    const res = await fetch('/api/questions?exam_type=' + examType + (mode==='part' ? '&part=1' : ''), {
+      headers: { 'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '' }
+    });
+    const questions = await res.json();
+    if (!questions.length) { tg.showAlert('Savollar yo‘q. Admin qo‘shishi kerak.'); return; }
+    const q = questions[0];
+    document.getElementById('exam-title').textContent = examType.toUpperCase() + ' ' + (mode==='mock'?'Mock':'Part '+q.part);
+    document.getElementById('exam-sub').textContent = q.question_text;
+    document.getElementById('exam-question').textContent = q.question_text;
+    document.getElementById('exam-bullets').textContent = (q.bullet_points||[]).join(' &middot; ');
+    showPage('exam');
+  }
+
+  async function toggleRecord() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      chunks = [];
+      mediaRecorder.ondataavailable = e => chunks.push(e.data);
+      mediaRecorder.start();
+      seconds = 0;
+      document.getElementById('exam-record-btn').disabled = true;
+      document.getElementById('exam-stop-btn').disabled = false;
+      document.getElementById('exam-submit-btn').disabled = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        document.getElementById('exam-timer').textContent = Math.floor(seconds/60) + ':' + (seconds%60).toString().padStart(2,'0');
+      }, 1000);
+    } catch (e) {
+      tg.showAlert('Microfon ruxsati rad etildi.');
+    }
+  }
+
+  function stopRecord() {
+    if (mediaRecorder) mediaRecorder.stop();
+    clearInterval(timerInterval);
+    document.getElementById('exam-record-btn').disabled = false;
+    document.getElementById('exam-stop-btn').disabled = true;
+    document.getElementById('exam-submit-btn').disabled = false;
+  }
+
+  async function submitAnswer() {
+    stopRecord();
+    const blob = new Blob(chunks, { type: 'audio/webm' });
+    const form = new FormData();
+    form.append('audio', blob, 'answer.webm');
+
+    const sRes = await fetch('/api/sessions', {
+      method: 'POST',
+      headers: {
+        'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ exam_type: currentExam.type, mode: currentExam.mode })
+    });
+    const session = await sRes.json();
+
+    const aRes = await fetch('/api/answers', {
+      method: 'POST',
+      headers: {
+        'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ session_id: session.id, question_id: 1, part: 1, answer_index: 1, duration_seconds: seconds, word_count: 0 })
+    });
+    const answer = await aRes.json();
+
+    const rRes = await fetch('/api/recordings', {
+      method: 'POST',
+      headers: { 'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '' },
+      body: form
+    });
+    const recording = await rRes.json();
+
+    tg.showAlert('Yuborildi. Baholash tez orada.');
+    loadRecordings();
+    loadResults();
+    showPage('home');
+  }
+
+  async function deleteRecording(id) {
+    if (!confirm('O‘chirmoqchimisiz?')) return;
+    await fetch('/api/recordings/' + id, {
+      method: 'DELETE',
+      headers: { 'X-Telegram-Init-Data': tg.initDataUnsafe ? tg.initData : '' }
+    });
+    loadRecordings();
+    loadResults();
+  }
+
+  async function deleteAccount() {
+    if (!confirm('Akkauntni o‘chirmoqchimisiz? Barcha ma’lumotlar o‘chadi.')) return;
+    tg.showAlert('Akkaunt o‘chirish admin orqali amalga oshiradi.');
+  }
+
+  init();
+</script>
+
+</body>
+</html>
