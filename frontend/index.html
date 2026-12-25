@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3EDE2">
 <title>SpeakUp — Speaking Studio</title>
-<meta name="description" content="IELTS va Multilevel speaking uchun real taymerlar, yozib olish va AI bahosi.">
+<meta name="description" content="Real timers, recording and AI scoring for IELTS and Multilevel speaking.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2317150F'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-size='38' fill='%23F3EDE2' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,7 +99,13 @@ svg{display:block}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;margin-bottom:14px;box-shadow:var(--sh-sm)}
 
 /* Top bar & home */
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:24px}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-sm)}
+.lang-toggle button{min-height:30px;min-width:34px;padding:0 8px;border-radius:9px;font:800 10.5px/1 var(--sans);letter-spacing:.06em;color:var(--muted);transition:background .16s ease,color .16s ease}
+.lang-toggle button.on{background:var(--ink);color:var(--paper)}
+.lang-toggle button:hover{color:var(--ink)}
+.lang-toggle button.on:hover{color:var(--paper)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:.01em;line-height:1.15}
 .brand-mark{flex:none;width:34px;height:34px;border-radius:11px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 19px/1 var(--display);font-style:italic;padding-bottom:2px}
 .brand small{display:block;font:700 9px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -292,7 +298,7 @@ audio{width:100%;height:40px;margin-top:10px}
 </head>
 <body>
 <main id="view"></main>
-<nav id="nav" hidden aria-label="Asosiy navigatsiya"></nav>
+<nav id="nav" hidden aria-label="Main navigation"></nav>
 <script>
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
@@ -301,37 +307,311 @@ tg?.setHeaderColor?.(chrome); tg?.setBackgroundColor?.(chrome);
 const view = document.getElementById('view'), nav = document.getElementById('nav');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const notify = m => tg?.showAlert ? tg.showAlert(m) : alert(m);
-let me, answers = [], test = null, tab = 'home', resExam = 'multilevel';
+let me, answers = [], test = null, tab = 'home', resExam = 'multilevel', LANG = 'en';
+
+const I18N = {
+  en: {
+    'lang.label': 'Language',
+    'err.conn': 'Connection error. Please try again.',
+    'err.bank': 'Could not load questions.',
+    'err.mic': 'Please allow microphone access.',
+    'err.title': 'Something went wrong',
+    'err.retry': 'Try again',
+    'nav.label': 'Main navigation',
+    'nav.home': 'Home',
+    'nav.results': 'Results',
+    'nav.recs': 'Recordings',
+    'nav.profile': 'Profile',
+    'nav.admin': 'Admin',
+    'greet.morning': 'Good morning',
+    'greet.afternoon': 'Good afternoon',
+    'greet.evening': 'Good evening',
+    'crit.fluency': 'Fluency',
+    'crit.lexical': 'Lexical resource',
+    'crit.grammar': 'Grammar',
+    'crit.pronunciation': 'Pronunciation',
+    'bank.multilevel.1.1.title': 'Personal questions',
+    'bank.multilevel.1.1.meta': '3 questions · 30 seconds',
+    'bank.multilevel.1.2.title': 'Comparing pictures',
+    'bank.multilevel.1.2.meta': '2 pictures · 45 and 30 seconds',
+    'bank.multilevel.2.title': 'Cue card',
+    'bank.multilevel.2.meta': '1 min preparation · 2 min speaking',
+    'bank.multilevel.3.title': 'For and against',
+    'bank.multilevel.3.meta': '1 min preparation · 2 min speaking',
+    'bank.ielts.1.title': 'Introduction & interview',
+    'bank.ielts.1.meta': '3 questions · 30 seconds',
+    'bank.ielts.2.title': 'Cue card',
+    'bank.ielts.2.meta': '1 min preparation · 2 min speaking',
+    'bank.ielts.3.title': 'Discussion',
+    'bank.ielts.3.meta': '3 questions · 60 seconds',
+    'exam.multilevel.kicker': 'National certificate',
+    'exam.multilevel.sub': 'CEFR A1–C1 · 0–75 points · 3 parts',
+    'exam.ielts.kicker': 'International exam',
+    'exam.ielts.sub': 'Band 0–9 · 3 parts · real exam format',
+    'exam.startMock': 'Start full mock',
+    'home.practice': 'Speaking practice',
+    'home.freeUnlimited': 'Unlimited free access',
+    'home.freeLimited': 'Free access bonus',
+    'home.freeUntil': 'Free until {until}',
+    'home.reason': 'Reason: {reason}',
+    'home.adminTitle': 'Admin mode',
+    'home.adminSub': 'Restrictions do not apply to you.',
+    'home.limitDone': 'Daily limit reached',
+    'home.limitDoneSub': 'Try again in 24 hours.',
+    'home.left': '{left} checks left today',
+    'home.leftSub': 'Every answer is scored by AI.',
+    'home.lede': 'Listen to the question, speak with the timer, and get an instant score and analysis.',
+    'home.foot': 'Scores are AI estimates and not official exam results.',
+    'results.title': 'Results',
+    'results.sub': 'Average of your recent answers and a breakdown of each answer.',
+    'results.examType': 'Exam type',
+    'results.avg': 'Average score',
+    'results.basedOn': 'Based on your last {n} answers',
+    'results.answers': 'Answers',
+    'results.count': '{n} answers',
+    'results.emptyTitle': 'No answers yet',
+    'results.emptySub': 'Start a Part or a full mock from the home page.',
+    'recs.title': 'Recordings',
+    'recs.sub': 'Listen again to your saved spoken answers.',
+    'recs.heading': 'Voice answers',
+    'recs.play': 'Play',
+    'recs.delete': 'Delete',
+    'recs.emptyTitle': 'No recordings',
+    'recs.emptySub': 'Your spoken answers are saved here once you finish an exam practice.',
+    'profile.title': 'Profile',
+    'profile.sub': 'Details linked to your Telegram account.',
+    'profile.telegramUser': 'Telegram user',
+    'profile.name': 'Name',
+    'profile.username': 'Username',
+    'profile.dailyLimit': 'Daily limit',
+    'profile.exams': 'Exams',
+    'profile.admin': 'Admin',
+    'profile.free': 'Free',
+    'profile.unlimitedAttempts': 'Unlimited attempts',
+    'profile.attemptsLeft': '{left} attempts left',
+    'profile.unlimited': 'Unlimited',
+    'profile.leftValue': '{left} left',
+    'profile.foot': 'Your name is taken from your Telegram profile and updates automatically.',
+    'result.score': 'Score: {score}',
+    'result.play': 'Listen to my answer',
+    'result.details': 'Analysis & tips',
+    'result.youSaid': 'You said:',
+    'result.better': 'Better version:',
+    'result.textSource': 'Pronunciation was estimated from the transcript.',
+    'admin.title': 'Users',
+    'admin.sub': 'Search, temporarily block, or grant free access.',
+    'admin.searchPlaceholder': 'Name, @username or ID',
+    'admin.searchAria': 'Search users',
+    'admin.loading': 'Loading…',
+    'admin.noName': 'No name',
+    'admin.status.banned': 'Banned',
+    'admin.status.blocked': 'Blocked',
+    'admin.status.free': 'Free',
+    'admin.status.regular': 'Regular',
+    'admin.idLabel': 'ID {id}',
+    'admin.answersCount': '{n} answers',
+    'admin.reason': 'Reason:',
+    'admin.until': 'Until:',
+    'admin.btn.ban': 'Ban',
+    'admin.btn.block': 'Block',
+    'admin.btn.free': 'Free',
+    'admin.btn.clear': 'Clear',
+    'admin.emptyTitle': 'No users found',
+    'admin.emptySub': 'Try another name, username or ID.',
+    'admin.duration': 'Duration',
+    'admin.reasonPlaceholder': 'Reason (sent to the user)',
+    'admin.reasonAria': 'Reason',
+    'admin.confirm': 'Confirm',
+    'admin.savedNoNotify': 'Saved, but the notification could not be delivered to the user.',
+    'dur.none': 'No expiry',
+    'dur.1h': '1 hour',
+    'dur.1d': '1 day',
+    'dur.3d': '3 days',
+    'dur.1w': '1 week',
+    'dur.30d': '30 days',
+    'exam.boot': 'Preparing questions…',
+    'exam.quit': 'Quit',
+    'exam.progress': 'Question {i} / {n}',
+    'exam.imgAlt': 'Two pictures to compare',
+    'exam.for': 'For',
+    'exam.against': 'Against',
+    'exam.picA': 'Picture A',
+    'exam.picB': 'Picture B',
+    'exam.getReady': 'Get ready',
+    'exam.startNow': 'Start now',
+    'exam.speaking': 'Speak now',
+    'exam.stopSend': 'Stop & submit',
+    'exam.scoring': 'Scoring your answer',
+    'exam.scoringSub': 'This may take up to a minute. Don’t close the page.',
+    'exam.finish': 'Finish',
+    'exam.next': 'Next question',
+    'exam.saved': 'Your recording is still here.',
+    'exam.resend': 'Send again',
+    'boot.loading': 'Loading page…',
+  },
+  uz: {
+    'lang.label': 'Til',
+    'err.conn': 'Ulanishda xato. Qayta urinib ko‘ring.',
+    'err.bank': 'Savollar yuklanmadi.',
+    'err.mic': 'Mikrofonga ruxsat bering.',
+    'err.title': 'Xatolik yuz berdi',
+    'err.retry': 'Qayta urinish',
+    'nav.label': 'Asosiy navigatsiya',
+    'nav.home': 'Bosh sahifa',
+    'nav.results': 'Natijalar',
+    'nav.recs': 'Yozuvlar',
+    'nav.profile': 'Profil',
+    'nav.admin': 'Admin',
+    'greet.morning': 'Xayrli tong',
+    'greet.afternoon': 'Xayrli kun',
+    'greet.evening': 'Xayrli kech',
+    'crit.fluency': 'Ravonlik',
+    'crit.lexical': 'Lug‘at boyligi',
+    'crit.grammar': 'Grammatika',
+    'crit.pronunciation': 'Talaffuz',
+    'bank.multilevel.1.1.title': 'Shaxsiy savollar',
+    'bank.multilevel.1.1.meta': '3 savol · 30 soniya',
+    'bank.multilevel.1.2.title': 'Rasmlarni solishtirish',
+    'bank.multilevel.1.2.meta': '2 rasm · 45 va 30 soniya',
+    'bank.multilevel.2.title': 'Cue card',
+    'bank.multilevel.2.meta': '1 daq. tayyorgarlik · 2 daq. gapirish',
+    'bank.multilevel.3.title': 'For and against',
+    'bank.multilevel.3.meta': '1 daq. tayyorgarlik · 2 daq. gapirish',
+    'bank.ielts.1.title': 'Introduction & interview',
+    'bank.ielts.1.meta': '3 savol · 30 soniya',
+    'bank.ielts.2.title': 'Cue card',
+    'bank.ielts.2.meta': '1 daq. tayyorgarlik · 2 daq. gapirish',
+    'bank.ielts.3.title': 'Discussion',
+    'bank.ielts.3.meta': '3 savol · 60 soniya',
+    'exam.multilevel.kicker': 'Milliy sertifikat',
+    'exam.multilevel.sub': 'CEFR A1–C1 · 0–75 ball · 3 part',
+    'exam.ielts.kicker': 'Xalqaro imtihon',
+    'exam.ielts.sub': 'Band 0–9 · 3 part · haqiqiy imtihon formati',
+    'exam.startMock': 'To‘liq mock boshlash',
+    'home.practice': 'Speaking amaliyoti',
+    'home.freeUnlimited': 'Cheksiz bepul foydalanish',
+    'home.freeLimited': 'Bepul foydalanish bonusi',
+    'home.freeUntil': '{until} gacha bepul',
+    'home.reason': 'Sabab: {reason}',
+    'home.adminTitle': 'Admin rejimi',
+    'home.adminSub': 'Cheklovlar sizga ta’sir qilmaydi.',
+    'home.limitDone': 'Kunlik limit tugadi',
+    'home.limitDoneSub': '24 soatdan keyin yana urinib ko‘ring.',
+    'home.left': 'Bugun {left} ta tekshiruv qoldi',
+    'home.leftSub': 'Har bir javob AI orqali baholanadi.',
+    'home.lede': 'Savolni eshiting, taymer bilan gapiring va bir zumda baho hamda tahlil oling.',
+    'home.foot': 'Ballar AI bahosi bo‘lib, rasmiy imtihon natijasi hisoblanmaydi.',
+    'results.title': 'Natijalar',
+    'results.sub': 'Oxirgi javoblaringiz o‘rtachasi va har bir javob tahlili.',
+    'results.examType': 'Imtihon turi',
+    'results.avg': 'O‘rtacha natija',
+    'results.basedOn': 'Oxirgi {n} ta javob asosida',
+    'results.answers': 'Javoblar',
+    'results.count': '{n} ta',
+    'results.emptyTitle': 'Hali javob yo‘q',
+    'results.emptySub': 'Bosh sahifadan biror Part yoki to‘liq mockni boshlab ko‘ring.',
+    'recs.title': 'Yozuvlar',
+    'recs.sub': 'Saqlangan ovozli javoblaringizni qayta tinglang.',
+    'recs.heading': 'Ovozli javoblar',
+    'recs.play': 'Tinglash',
+    'recs.delete': 'O‘chirish',
+    'recs.emptyTitle': 'Yozuv yo‘q',
+    'recs.emptySub': 'Imtihon mashqini yakunlaganingizda ovozli javoblaringiz shu yerda saqlanadi.',
+    'profile.title': 'Profil',
+    'profile.sub': 'Telegram hisobingizga bog‘langan ma’lumotlar.',
+    'profile.telegramUser': 'Telegram foydalanuvchisi',
+    'profile.name': 'Ism',
+    'profile.username': 'Username',
+    'profile.dailyLimit': 'Kunlik limit',
+    'profile.exams': 'Imtihonlar',
+    'profile.admin': 'Admin',
+    'profile.free': 'Bepul',
+    'profile.unlimitedAttempts': 'Cheksiz urinishlar',
+    'profile.attemptsLeft': '{left} ta urinish qoldi',
+    'profile.unlimited': 'Cheksiz',
+    'profile.leftValue': '{left} ta qoldi',
+    'profile.foot': 'Ism Telegram profilingizdan olinadi va avtomatik yangilanadi.',
+    'result.score': 'Ball: {score}',
+    'result.play': 'Javobimni tinglash',
+    'result.details': 'Tahlil va tavsiyalar',
+    'result.youSaid': 'Siz aytdingiz:',
+    'result.better': 'Yaxshiroq variant:',
+    'result.textSource': 'Talaffuz matn bo‘yicha taxmin qilindi.',
+    'admin.title': 'Foydalanuvchilar',
+    'admin.sub': 'Qidirish, vaqtincha bloklash yoki bepul kirish berish.',
+    'admin.searchPlaceholder': 'Ism, @username yoki ID',
+    'admin.searchAria': 'Foydalanuvchilarni qidirish',
+    'admin.loading': 'Yuklanmoqda…',
+    'admin.noName': 'Ismsiz',
+    'admin.status.banned': 'Ban qilingan',
+    'admin.status.blocked': 'Bloklangan',
+    'admin.status.free': 'Bepul',
+    'admin.status.regular': 'Oddiy',
+    'admin.idLabel': 'ID {id}',
+    'admin.answersCount': '{n} javob',
+    'admin.reason': 'Sabab:',
+    'admin.until': 'Gacha:',
+    'admin.btn.ban': 'Ban',
+    'admin.btn.block': 'Bloklash',
+    'admin.btn.free': 'Bepul',
+    'admin.btn.clear': 'Tozalash',
+    'admin.emptyTitle': 'Topilmadi',
+    'admin.emptySub': 'Boshqa ism, username yoki ID bilan urinib ko‘ring.',
+    'admin.duration': 'Muddat',
+    'admin.reasonPlaceholder': 'Nima uchun? (foydalanuvchiga yuboriladi)',
+    'admin.reasonAria': 'Sabab',
+    'admin.confirm': 'Tasdiqlash',
+    'admin.savedNoNotify': 'Saqlandi, lekin foydalanuvchiga xabar yuborilmadi.',
+    'dur.none': 'Muddatsiz',
+    'dur.1h': '1 soat',
+    'dur.1d': '1 kun',
+    'dur.3d': '3 kun',
+    'dur.1w': '1 hafta',
+    'dur.30d': '30 kun',
+    'exam.boot': 'Savollar tayyorlanmoqda…',
+    'exam.quit': 'Chiqish',
+    'exam.progress': 'Savol {i} / {n}',
+    'exam.imgAlt': 'Solishtirish uchun ikkita rasm',
+    'exam.for': 'Yoqlab',
+    'exam.against': 'Qarshi',
+    'exam.picA': 'Rasm A',
+    'exam.picB': 'Rasm B',
+    'exam.getReady': 'Tayyorlaning',
+    'exam.startNow': 'Hozir boshlash',
+    'exam.speaking': 'Gapiring',
+    'exam.stopSend': 'To‘xtatish va yuborish',
+    'exam.scoring': 'Javob baholanmoqda',
+    'exam.scoringSub': 'Bir daqiqagacha vaqt olishi mumkin. Sahifani yopmang.',
+    'exam.finish': 'Yakunlash',
+    'exam.next': 'Keyingi savol',
+    'exam.saved': 'Yozuvingiz saqlanib turibdi.',
+    'exam.resend': 'Qayta yuborish',
+    'boot.loading': 'Sahifa yuklanmoqda…',
+  },
+};
+const tr = (key, vars = {}) => (I18N[LANG]?.[key] ?? I18N.en[key] ?? key)
+  .replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 async function api(url, opts = {}, raw) {
-  const r = await fetch(url, { ...opts, headers: { ...opts.headers, 'x-telegram-init-data': tg?.initData || '' } });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Ulanishda xato. Qayta urinib ko‘ring.');
+  const r = await fetch(url, { ...opts, headers: { 'x-lang': LANG, 'x-telegram-init-data': tg?.initData || '', ...opts.headers } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || tr('err.conn'));
   return raw ? r.blob() : r.json();
 }
 const json = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-// Savollar banki (bank.json)
+// Savollar banki (bank.json) — savollar matniga tegilmaydi, faqat interfeys tarjima qilinadi.
 let bank;
 const Q = (q, sec, prep, extra) => ({ q, sec, prep, ...extra });
 const BANK = {
-  multilevel: {
-    '1.1': { title: 'Shaxsiy savollar', meta: '3 savol · 30 soniya' },
-    '1.2': { title: 'Rasmlarni solishtirish', meta: '2 rasm · 45 va 30 soniya' },
-    '2': { title: 'Cue card', meta: '1 daq. tayyorgarlik · 2 daq. gapirish' },
-    '3': { title: 'For and against', meta: '1 daq. tayyorgarlik · 2 daq. gapirish' }
-  },
-  ielts: {
-    '1': { title: 'Introduction & interview', meta: '3 savol · 30 soniya' },
-    '2': { title: 'Cue card', meta: '1 daq. tayyorgarlik · 2 daq. gapirish' },
-    '3': { title: 'Discussion', meta: '3 savol · 60 soniya' }
-  }
+  multilevel: { '1.1': {}, '1.2': {}, '2': {}, '3': {} },
+  ielts: { '1': {}, '2': {}, '3': {} }
 };
 const rnd = n => Math.random() * n | 0, pick = a => a[rnd(a.length)];
 const shuffle = a => [...a].sort(() => Math.random() - .5);
 const group = a => { const i = rnd(a.length / 5) * 5; return shuffle(a.slice(i, i + 5)).slice(0, 3); };
 
 async function questions(exam, part) {
-  bank ||= await fetch('/bank.json').then(r => { if (!r.ok) throw new Error('Savollar yuklanmadi.'); return r.json(); });
+  bank ||= await fetch('/bank.json').then(r => { if (!r.ok) throw new Error(tr('err.bank')); return r.json(); });
   let list;
   if (exam === 'ielts') {
     if (part === '1') list = group(bank.i1).map(q => Q(q, 30, 3));
@@ -349,7 +629,13 @@ async function questions(exam, part) {
   return list.map(x => ({ ...x, part }));
 }
 
-const ICON = { home:['Home','<path d="M3 11l9-8 9 8M5 9v12h14V9"/>'], results:['Results','<path d="M5 21V11M12 21V4M19 21v-7"/>'], recs:['Recordings','<path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/>'], profile:['Profile','<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/>'], admin:['Admin','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'] };
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8M5 9v12h14V9"/>',
+  results: '<path d="M5 21V11M12 21V4M19 21v-7"/>',
+  recs: '<path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/>',
+  profile: '<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  admin: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'
+};
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const ICO = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
@@ -361,60 +647,95 @@ const ICO = {
   results: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>'
 };
 const initial = name => (String(name || '?').trim()[0] || '?').toUpperCase();
-const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-const dateLine = () => { const d = new Date(); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
-const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Xayrli tong' : h < 18 ? 'Xayrli kun' : 'Xayrli kech'; };
-const topbar = (showAvatar = true) => `<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>SpeakUp<small>Speaking Studio</small></span></div>${showAvatar && me ? `<div class="avatar" aria-hidden="true">${esc(initial(me.name))}</div>` : ''}</header>`;
+const MONTHS = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+};
+const fmtDateTime = value => {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(LANG === 'uz' ? 'uz-UZ' : 'en-GB', { timeZone: 'Asia/Tashkent' });
+};
+const dateLine = () => {
+  const d = new Date();
+  return LANG === 'uz' ? `${d.getDate()} ${MONTHS.uz[d.getMonth()]}` : `${MONTHS.en[d.getMonth()]} ${d.getDate()}`;
+};
+const greeting = () => { const h = new Date().getHours(); return tr(h < 12 ? 'greet.morning' : h < 18 ? 'greet.afternoon' : 'greet.evening'); };
+const langToggle = () => `<div class="lang-toggle" role="group" aria-label="${esc(tr('lang.label'))}">${[['en', 'EN'], ['uz', 'UZ']].map(([l, label]) => `<button type="button" class="${LANG === l ? 'on' : ''}" aria-pressed="${LANG === l}" onclick="setLang('${l}')">${label}</button>`).join('')}</div>`;
+const topbar = (showAvatar = true) => `<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>SpeakUp<small>Speaking Studio</small></span></div><div class="top-actions">${langToggle()}${showAvatar && me ? `<div class="avatar" aria-hidden="true">${esc(initial(me.name))}</div>` : ''}</div></header>`;
+
+async function setLang(l) {
+  l = l === 'uz' ? 'uz' : 'en';
+  if (l === LANG) return;
+  const prev = LANG;
+  LANG = l;
+  try {
+    await api('/api/lang', json('POST', { lang: l }));
+    if (me) me.lang = l;
+    document.documentElement.lang = l;
+    await go(tab);
+  } catch (e) { LANG = prev; notify(e.message); }
+}
 
 function drawNav() {
   nav.hidden = !!test || !me;
-  nav.innerHTML = Object.entries(ICON).filter(([k]) => k !== 'admin' || me?.admin).map(([k,[l,i]]) => `<button type="button" class="${k === tab ? 'on' : ''}" onclick="go('${k}')" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${l}</button>`).join('');
+  nav.setAttribute('aria-label', tr('nav.label'));
+  nav.innerHTML = Object.entries(ICON)
+    .filter(([k]) => k !== 'admin' || me?.admin)
+    .map(([k, i]) => `<button type="button" class="${k === tab ? 'on' : ''}" onclick="go('${k}')" aria-label="${esc(tr('nav.' + k))}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${esc(tr('nav.' + k))}</button>`)
+    .join('');
 }
 async function go(t) {
   tab = t;
   try {
     if (t === 'results' || t === 'recs') answers = await api('/api/answers');
-    if (t === 'home' || t === 'profile') me = await api('/api/me');
+    if (t === 'home' || t === 'profile') {
+      me = await api('/api/me');
+      LANG = me?.lang === 'uz' ? 'uz' : 'en';
+      document.documentElement.lang = LANG;
+    }
     if (t === 'admin') users = await api('/api/admin/users');
     if (tab !== t) return;
     drawNav();
     PAGES[t]();
   } catch (e) { fail(e, `go('${t}')`); }
 }
-const fail = (e, retry) => view.innerHTML = `<div class="card empty"><div class="icon">${ICO.clock}</div><h2>Xatolik yuz berdi</h2><p>${esc(e.message)}</p><button type="button" class="btn btn--wide" onclick="${retry}">Qayta urinish</button></div>`;
+const fail = (e, retry) => view.innerHTML = `<div class="card empty"><div class="icon">${ICO.clock}</div><h2>${esc(tr('err.title'))}</h2><p>${esc(e.message)}</p><button type="button" class="btn btn--wide" onclick="${retry}">${esc(tr('err.retry'))}</button></div>`;
 const partRow = (exam, p) => {
-  const x = BANK[exam][p];
-  return `<button type="button" class="part" onclick="start('${exam}',['${p}'])"><span class="part-no">${esc(p)}</span><span class="part-info"><b>${esc(x.title)}</b><small>${esc(x.meta)}</small></span>${ARROW}</button>`;
+  const title = tr(`bank.${exam}.${p}.title`), meta = tr(`bank.${exam}.${p}.meta`);
+  return `<button type="button" class="part" onclick="start('${exam}',['${p}'])"><span class="part-no">${esc(p)}</span><span class="part-info"><b>${esc(title)}</b><small>${esc(meta)}</small></span>${ARROW}</button>`;
 };
 const examCard = exam => {
   const pine = exam === 'multilevel';
   const meta = pine
-    ? { kicker: 'Milliy sertifikat', title: 'Multilevel Speaking', sub: 'CEFR A1–C1 · 0–75 ball · 3 part', chip: 'A1–C1', cls: 'exam--pine', chipCls: 'chip--hero', btn: 'btn--paper' }
-    : { kicker: 'Xalqaro imtihon', title: 'IELTS Speaking', sub: 'Band 0–9 · 3 part · haqiqiy imtihon formati', chip: 'Band 0–9', cls: 'exam--paper', chipCls: 'chip--accent', btn: '' };
+    ? { kicker: tr('exam.multilevel.kicker'), title: 'Multilevel Speaking', sub: tr('exam.multilevel.sub'), chip: 'A1–C1', cls: 'exam--pine', chipCls: 'chip--hero', btn: 'btn--paper' }
+    : { kicker: tr('exam.ielts.kicker'), title: 'IELTS Speaking', sub: tr('exam.ielts.sub'), chip: 'Band 0–9', cls: 'exam--paper', chipCls: 'chip--accent', btn: '' };
   const keys = Object.keys(BANK[exam]).sort();
   return `<article class="exam ${meta.cls}">
-    <div class="exam-top"><span class="exam-kicker">${meta.kicker}</span><span class="chip ${meta.chipCls}">${meta.chip}</span></div>
+    <div class="exam-top"><span class="exam-kicker">${esc(meta.kicker)}</span><span class="chip ${meta.chipCls}">${meta.chip}</span></div>
     <h2>${meta.title}</h2>
-    <p>${meta.sub}</p>
+    <p>${esc(meta.sub)}</p>
     <div class="parts">${keys.map(p => partRow(exam, p)).join('')}</div>
-    <button type="button" class="btn ${meta.btn} btn--wide" onclick="start('${exam}',[${keys.map(k => `'${k}'`).join(',')}])">To‘liq mock boshlash ${ARROW}</button>
+    <button type="button" class="btn ${meta.btn} btn--wide" onclick="start('${exam}',[${keys.map(k => `'${k}'`).join(',')}])">${esc(tr('exam.startMock'))} ${ARROW}</button>
   </article>`;
 };
+
+const critLabel = k => tr('crit.' + k) === 'crit.' + k ? String(k).replace(/_/g, ' ') : tr('crit.' + k);
 
 const PAGES = {
   home: () => {
     const left = me?.left ?? 0;
+    const freeUntil = me?.freeUntil ? fmtDateTime(me.freeUntil) : '';
     const quota = me?.free
-      ? `<div class="quota"><div class="quota-icon">${ICO.spark}</div><div><b>Cheksiz bepul foydalanish</b><p>Sabab: ${esc(me.free)}</p></div></div>`
+      ? `<div class="quota"><div class="quota-icon">${ICO.spark}</div><div><b>${esc(tr(me.freeUntil ? 'home.freeLimited' : 'home.freeUnlimited'))}</b><p>${me.freeUntil ? `${esc(tr('home.freeUntil', { until: freeUntil }))} · ` : ''}${esc(tr('home.reason', { reason: me.free }))}</p></div></div>`
       : me?.admin
-        ? `<div class="quota"><div class="quota-icon">${ICO.shield}</div><div><b>Admin rejimi</b><p>Cheklovlar sizga ta’sir qilmaydi.</p></div></div>`
-        : `<div class="quota ${left === 0 ? 'quota--warn' : ''}"><div class="quota-icon">${left === 0 ? ICO.clock : ICO.mic}</div><div><b>${left === 0 ? 'Kunlik limit tugadi' : `Bugun ${left} ta tekshiruv qoldi`}</b><p>${left === 0 ? '24 soatdan keyin yana urinib ko‘ring.' : 'Har bir javob AI orqali baholanadi.'}</p></div></div>`;
+        ? `<div class="quota"><div class="quota-icon">${ICO.shield}</div><div><b>${esc(tr('home.adminTitle'))}</b><p>${esc(tr('home.adminSub'))}</p></div></div>`
+        : `<div class="quota ${left === 0 ? 'quota--warn' : ''}"><div class="quota-icon">${left === 0 ? ICO.clock : ICO.mic}</div><div><b>${esc(left === 0 ? tr('home.limitDone') : tr('home.left', { left }))}</b><p>${esc(left === 0 ? tr('home.limitDoneSub') : tr('home.leftSub'))}</p></div></div>`;
     view.innerHTML = topbar() + `<section class="intro">
-        <p class="eyebrow">${dateLine()} · Speaking amaliyoti</p>
-        <h1>${greeting()},<br><em>${esc(me.name)}</em></h1>
-        <p class="lede">Savolni eshiting, taymer bilan gapiring va bir zumda baho hamda tahlil oling.</p>
+        <p class="eyebrow">${esc(dateLine())} · ${esc(tr('home.practice'))}</p>
+        <h1>${esc(greeting())},<br><em>${esc(me.name)}</em></h1>
+        <p class="lede">${esc(tr('home.lede'))}</p>
       </section>${quota}${examCard('multilevel')}${examCard('ielts')}
-      <p class="foot">Ballar AI bahosi bo‘lib, rasmiy imtihon natijasi hisoblanmaydi.</p>`;
+      <p class="foot">${esc(tr('home.foot'))}</p>`;
   },
   results: () => {
     const l = answers.filter(a => a.exam === resExam), recent = l.slice(0, 10);
@@ -423,54 +744,54 @@ const PAGES = {
     const crit = ['fluency', 'lexical', 'grammar', 'pronunciation'];
     const c = Object.fromEntries(crit.map(k => [k, Math.round(avg(a => a.detail.criteria[k]) * 10) / 10]));
     const scoreText = resExam === 'ielts' ? (Math.round(score * 2) / 2).toFixed(1) : Math.round(score);
-    view.innerHTML = topbar() + `<h1 class="page-title">Natijalar</h1>
-      <p class="page-sub">Oxirgi javoblaringiz o‘rtachasi va har bir javob tahlili.</p>
-      <div class="seg" role="tablist" aria-label="Imtihon turi">${[['multilevel', 'Multilevel'], ['ielts', 'IELTS']].map(([e, t]) => `<button type="button" role="tab" aria-selected="${e === resExam}" class="${e === resExam ? 'on' : ''}" onclick="resExam='${e}';PAGES.results()">${t}</button>`).join('')}</div>
+    view.innerHTML = topbar() + `<h1 class="page-title">${esc(tr('results.title'))}</h1>
+      <p class="page-sub">${esc(tr('results.sub'))}</p>
+      <div class="seg" role="tablist" aria-label="${esc(tr('results.examType'))}">${[['multilevel', 'Multilevel'], ['ielts', 'IELTS']].map(([e, label]) => `<button type="button" role="tab" aria-selected="${e === resExam}" class="${e === resExam ? 'on' : ''}" onclick="resExam='${e}';PAGES.results()">${label}</button>`).join('')}</div>
       ${l.length ? `<div class="card summary">
-          <span class="eyebrow">O‘rtacha natija</span>
+          <span class="eyebrow">${esc(tr('results.avg'))}</span>
           <div class="avg"><span class="num">${scoreText}</span><span class="avg-max">/ ${max}</span></div>
-          <p class="summary-note">Oxirgi ${recent.length} ta javob asosida</p>
+          <p class="summary-note">${esc(tr('results.basedOn', { n: recent.length }))}</p>
           ${bars(c, max)}
         </div>
-        <div class="sec-head"><h2>Javoblar</h2><span class="chip">${l.length} ta</span></div>
+        <div class="sec-head"><h2>${esc(tr('results.answers'))}</h2><span class="chip">${esc(tr('results.count', { n: l.length }))}</span></div>
         ${l.map(result).join('')}`
-      : `<div class="card empty"><div class="icon">${ICO.results}</div><h2>Hali javob yo‘q</h2><p>Bosh sahifadan biror Part yoki to‘liq mockni boshlab ko‘ring.</p></div>`}`;
+      : `<div class="card empty"><div class="icon">${ICO.results}</div><h2>${esc(tr('results.emptyTitle'))}</h2><p>${esc(tr('results.emptySub'))}</p></div>`}`;
   },
   recs: () => {
     const list = answers.filter(a => a.has_audio);
-    view.innerHTML = topbar() + `<h1 class="page-title">Yozuvlar</h1>
-      <p class="page-sub">Saqlangan ovozli javoblaringizni qayta tinglang.</p>
-      ${list.length ? `<div class="sec-head"><h2>Ovozli javoblar</h2><span class="chip">${list.length} ta</span></div>` + list.map(a => `<article class="card rec">
+    view.innerHTML = topbar() + `<h1 class="page-title">${esc(tr('recs.title'))}</h1>
+      <p class="page-sub">${esc(tr('recs.sub'))}</p>
+      ${list.length ? `<div class="sec-head"><h2>${esc(tr('recs.heading'))}</h2><span class="chip">${esc(tr('results.count', { n: list.length }))}</span></div>` + list.map(a => `<article class="card rec">
           <div class="row"><span class="chip chip--accent">${a.exam === 'ielts' ? 'IELTS' : 'Multilevel'} · Part ${esc(a.part)}</span><div class="score-pill score-pill--sm"><b>${+a.score}</b></div></div>
           <p class="q">${esc(a.question)}</p>
-          <div class="acts"><button type="button" class="btn btn--sm" onclick="play(${Number(a.id)},this)">${ICO.play} Tinglash</button><button type="button" class="btn btn--ghost btn--sm" onclick="del(${Number(a.id)},this)">O‘chirish</button></div>
+          <div class="acts"><button type="button" class="btn btn--sm" onclick="play(${Number(a.id)},this)">${ICO.play} ${esc(tr('recs.play'))}</button><button type="button" class="btn btn--ghost btn--sm" onclick="del(${Number(a.id)},this)">${esc(tr('recs.delete'))}</button></div>
         </article>`).join('')
-      : `<div class="card empty"><div class="icon">${ICO.mic}</div><h2>Yozuv yo‘q</h2><p>Imtihon mashqini yakunlaganingizda ovozli javoblaringiz shu yerda saqlanadi.</p></div>`}`;
+      : `<div class="card empty"><div class="icon">${ICO.mic}</div><h2>${esc(tr('recs.emptyTitle'))}</h2><p>${esc(tr('recs.emptySub'))}</p></div>`}`;
   },
   profile: () => {
     const left = me?.left ?? 0;
     const unlimited = !!(me.admin || me.free);
-    const status = me.admin ? '<span class="chip chip--accent">Admin</span>' : me.free ? '<span class="chip chip--ok">Bepul</span>' : '';
-    view.innerHTML = topbar(false) + `<h1 class="page-title">Profil</h1>
-      <p class="page-sub">Telegram hisobingizga bog‘langan ma’lumotlar.</p>
+    const status = me.admin ? `<span class="chip chip--accent">${esc(tr('profile.admin'))}</span>` : me.free ? `<span class="chip chip--ok">${esc(tr('profile.free'))}</span>` : '';
+    view.innerHTML = topbar(false) + `<h1 class="page-title">${esc(tr('profile.title'))}</h1>
+      <p class="page-sub">${esc(tr('profile.sub'))}</p>
       <div class="card profile-card">
         <div class="avatar-lg" aria-hidden="true">${esc(initial(me.name))}</div>
         <h2>${esc(me.name)}</h2>
-        <p class="profile-handle">${me.username ? '@' + esc(me.username) : 'Telegram foydalanuvchisi'}</p>
+        <p class="profile-handle">${me.username ? '@' + esc(me.username) : esc(tr('profile.telegramUser'))}</p>
         <p class="profile-id">ID ${esc(me.id)}</p>
-        <div class="chips">${status}<span class="chip">${unlimited ? 'Cheksiz urinishlar' : `${left} ta urinish qoldi`}</span></div>
+        <div class="chips">${status}<span class="chip">${esc(unlimited ? tr('profile.unlimitedAttempts') : tr('profile.attemptsLeft', { left }))}</span></div>
       </div>
       <div class="card info-card">
-        <div class="info-row"><span>Ism</span><b>${esc(me.name)}</b></div>
-        <div class="info-row"><span>Username</span><b>${me.username ? '@' + esc(me.username) : '—'}</b></div>
-        <div class="info-row"><span>Kunlik limit</span><b>${unlimited ? 'Cheksiz' : left + ' ta qoldi'}</b></div>
-        <div class="info-row"><span>Imtihonlar</span><b>IELTS · Multilevel</b></div>
+        <div class="info-row"><span>${esc(tr('profile.name'))}</span><b>${esc(me.name)}</b></div>
+        <div class="info-row"><span>${esc(tr('profile.username'))}</span><b>${me.username ? '@' + esc(me.username) : '—'}</b></div>
+        <div class="info-row"><span>${esc(tr('profile.dailyLimit'))}</span><b>${esc(unlimited ? tr('profile.unlimited') : tr('profile.leftValue', { left }))}</b></div>
+        <div class="info-row"><span>${esc(tr('profile.exams'))}</span><b>IELTS · Multilevel</b></div>
       </div>
-      <p class="foot">Ism Telegram profilingizdan olinadi va avtomatik yangilanadi.</p>`;
+      <p class="foot">${esc(tr('profile.foot'))}</p>`;
   }
 };
 
-const bars = (c, max) => Object.entries(c || {}).map(([k, v]) => `<div class="row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div><div class="bar"><i style="width:${Math.min(100, Math.max(0, (+v) / max * 100))}%"></i></div>`).join('');
+const bars = (c, max) => Object.entries(c || {}).map(([k, v]) => `<div class="row"><span>${esc(critLabel(k))}</span><strong>${esc(v)}</strong></div><div class="bar"><i style="width:${Math.min(100, Math.max(0, (+v) / max * 100))}%"></i></div>`).join('');
 
 function result(a) {
   const d = a.detail || {}, max = a.exam === 'ielts' ? 9 : 75;
@@ -480,20 +801,20 @@ function result(a) {
   return `<article class="card rcard">
     <div class="rcard-head">
       <div class="rcard-meta"><span class="chip chip--accent">${a.exam === 'ielts' ? 'IELTS' : 'Multilevel'} · Part ${esc(a.part)}</span>${d.level ? `<span class="chip chip--ok">${esc(d.level)}</span>` : ''}</div>
-      <div class="score-pill" aria-label="Ball: ${+a.score}"><b>${+a.score}</b><small>/ ${max}</small></div>
+      <div class="score-pill" aria-label="${esc(tr('result.score', { score: +a.score }))}"><b>${+a.score}</b><small>/ ${max}</small></div>
     </div>
     <p class="q">${esc(a.question)}</p>
-    ${hasAudio ? `<button type="button" class="btn btn--ghost btn--sm btn--wide" onclick="play(${Number(a.id)},this)">${ICO.play} Javobimni tinglash</button>` : ''}
+    ${hasAudio ? `<button type="button" class="btn btn--ghost btn--sm btn--wide" onclick="play(${Number(a.id)},this)">${ICO.play} ${esc(tr('result.play'))}</button>` : ''}
     <details>
-      <summary>Tahlil va tavsiyalar</summary>
+      <summary>${esc(tr('result.details'))}</summary>
       <div class="detail-body">
         ${bars(d.criteria, max)}
         ${d.summary ? `<p>${esc(d.summary)}</p>` : ''}
         ${mistakes.length ? `<ul class="mistakes">${mistakes.map(m => `<li><s>${esc(m.said)}</s> → <b>${esc(m.better)}</b><span>${esc(m.why)}</span></li>`).join('')}</ul>` : ''}
         ${tips.length ? `<ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-        <p><b>Siz aytdingiz:</b> ${esc(a.transcript || '—')}</p>
-        ${d.improved ? `<p><b>Yaxshiroq variant:</b> ${esc(d.improved)}</p>` : ''}
-        ${d.source === 'text' ? '<p>Talaffuz matn bo‘yicha taxmin qilindi.</p>' : ''}
+        <p><b>${esc(tr('result.youSaid'))}</b> ${esc(a.transcript || '—')}</p>
+        ${d.improved ? `<p><b>${esc(tr('result.better'))}</b> ${esc(d.improved)}</p>` : ''}
+        ${d.source === 'text' ? `<p>${esc(tr('result.textSource'))}</p>` : ''}
       </div>
     </details>
   </article>`;
@@ -517,29 +838,28 @@ async function del(id, btn) {
 }
 // Admin panel
 let users = [];
-const LABEL = { banned: 'Ban', blocked: 'Bloklangan', free: 'Bepul' };
 const USER_CHIP = { banned: 'chip--bad', blocked: 'chip--warn', free: 'chip--ok' };
 PAGES.admin = () => {
-  view.innerHTML = topbar() + `<h1 class="page-title">Foydalanuvchilar</h1>
-    <p class="page-sub">Qidirish, vaqtincha bloklash yoki bepul kirish berish.</p>
-    <div class="search">${ICO.search}<input id="adminSearch" type="search" placeholder="Ism, @username yoki ID" oninput="search(this.value)" aria-label="Foydalanuvchilarni qidirish"></div>
-    <div id="list"><div class="card empty"><p>Yuklanmoqda…</p></div></div>`;
+  view.innerHTML = topbar() + `<h1 class="page-title">${esc(tr('admin.title'))}</h1>
+    <p class="page-sub">${esc(tr('admin.sub'))}</p>
+    <div class="search">${ICO.search}<input id="adminSearch" type="search" placeholder="${esc(tr('admin.searchPlaceholder'))}" oninput="search(this.value)" aria-label="${esc(tr('admin.searchAria'))}"></div>
+    <div id="list"><div class="card empty"><p>${esc(tr('admin.loading'))}</p></div></div>`;
   drawUsers();
 };
 const drawUsers = () => {
   const list = document.getElementById('list');
   if (!list) return;
   list.innerHTML = users.map(u => {
-    const name = u.first_name || u.name || 'Ismsiz';
-    const label = LABEL[u.status] || 'Oddiy';
+    const name = u.first_name || u.name || tr('admin.noName');
+    const label = u.status ? tr('admin.status.' + u.status) : tr('admin.status.regular');
     return `<article class="card ucard" id="u${esc(u.id)}">
-      <div class="row"><strong>${esc(name)}</strong><span class="chip ${USER_CHIP[u.status] || ''}">${label}</span></div>
-      <p class="meta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)} · ${u.answers} javob</p>
-      ${u.status ? `<p class="reason"><b>Sabab:</b> ${esc(u.reason)}${u.until ? '<br><b>Gacha:</b> ' + new Date(u.until).toLocaleString('ru-RU') : ''}</p>` : ''}
-      <div class="acts">${[['ban', 'Ban'], ['block', 'Bloklash'], ['free', 'Bepul'], ['clear', 'Tozalash']].map(([a, l]) => `<button type="button" class="btn btn--ghost btn--sm" onclick="openForm('${esc(u.id)}','${a}')">${l}</button>`).join('')}</div>
+      <div class="row"><strong>${esc(name)}</strong><span class="chip ${USER_CHIP[u.status] || ''}">${esc(label)}</span></div>
+      <p class="meta">${u.username ? '@' + esc(u.username) + ' · ' : ''}${esc(tr('admin.idLabel', { id: u.id }))} · ${esc(tr('admin.answersCount', { n: u.answers }))}</p>
+      ${u.status ? `<p class="reason"><b>${esc(tr('admin.reason'))}</b> ${esc(u.reason)}${u.until ? '<br><b>' + esc(tr('admin.until')) + '</b> ' + esc(fmtDateTime(u.until)) : ''}</p>` : ''}
+      <div class="acts">${[['ban', 'admin.btn.ban'], ['block', 'admin.btn.block'], ['free', 'admin.btn.free'], ['clear', 'admin.btn.clear']].map(([a, k]) => `<button type="button" class="btn btn--ghost btn--sm" onclick="openForm('${esc(u.id)}','${a}')">${esc(tr(k))}</button>`).join('')}</div>
       <div class="form"></div>
     </article>`;
-  }).join('') || `<div class="card empty"><div class="icon">${ICO.search}</div><h2>Topilmadi</h2><p>Boshqa ism, username yoki ID bilan urinib ko‘ring.</p></div>`;
+  }).join('') || `<div class="card empty"><div class="icon">${ICO.search}</div><h2>${esc(tr('admin.emptyTitle'))}</h2><p>${esc(tr('admin.emptySub'))}</p></div>`;
 };
 let wait;
 function search(v) {
@@ -553,14 +873,16 @@ function openForm(id, action) {
   if (action === 'clear') return act_(id, action);
   const box = document.querySelector(`#u${CSS.escape(String(id))} .form`);
   if (!box) return;
-  const hours = action === 'ban' ? '' : `<select class="h" aria-label="Muddat">${action === 'free' ? '<option value="0">Muddatsiz</option>' : ''}${[[1, '1 soat'], [24, '1 kun'], [72, '3 kun'], [168, '1 hafta'], [720, '30 kun']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
-  box.innerHTML = `${hours}<textarea class="r" maxlength="300" placeholder="Nima uchun? (foydalanuvchiga yuboriladi)" aria-label="Sabab"></textarea><button type="button" class="btn btn--wide btn--sm" onclick="act_('${esc(id)}','${action}')">Tasdiqlash</button>`;
+  const opts = [[1, 'dur.1h'], [24, 'dur.1d'], [72, 'dur.3d'], [168, 'dur.1w'], [720, 'dur.30d']]
+    .map(([v, k]) => `<option value="${v}">${esc(tr(k))}</option>`).join('');
+  const hours = action === 'ban' ? '' : `<select class="h" aria-label="${esc(tr('admin.duration'))}">${action === 'free' ? `<option value="0">${esc(tr('dur.none'))}</option>` : ''}${opts}</select>`;
+  box.innerHTML = `${hours}<textarea class="r" maxlength="300" placeholder="${esc(tr('admin.reasonPlaceholder'))}" aria-label="${esc(tr('admin.reasonAria'))}"></textarea><button type="button" class="btn btn--wide btn--sm" onclick="act_('${esc(id)}','${action}')">${esc(tr('admin.confirm'))}</button>`;
 }
 async function act_(id, action) {
   const c = document.getElementById('u' + id);
   try {
     const r = await api('/api/admin/users/' + encodeURIComponent(id), json('POST', { action, hours: c?.querySelector('.h')?.value, reason: c?.querySelector('.r')?.value }));
-    if (!r.notified) notify('Saqlandi, lekin foydalanuvchiga xabar yuborilmadi.');
+    if (!r.notified) notify(tr('admin.savedNoNotify'));
     go('admin');
   } catch (e) { notify(e.message); }
 }
@@ -568,33 +890,33 @@ async function act_(id, action) {
 // Imtihon jarayoni
 async function start(exam, parts) {
   nav.hidden = true;
-  view.innerHTML = `<div class="boot"><div class="boot-mark" aria-hidden="true">S</div><p class="eyebrow">${exam === 'ielts' ? 'IELTS' : 'Multilevel'}</p><p>Savollar tayyorlanmoqda…</p></div>`;
+  view.innerHTML = `<div class="boot"><div class="boot-mark" aria-hidden="true">S</div><p class="eyebrow">${exam === 'ielts' ? 'IELTS' : 'Multilevel'}</p><p>${esc(tr('exam.boot'))}</p></div>`;
   try {
     const list = [];
     for (const p of parts) {
       try { list.push(...await questions(exam, p)); }
       catch (e) { if (parts.length === 1) throw e; notify(e.message); }
     }
-    if (!list.length) throw new Error('Savollar yuklanmadi.');
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Mikrofonga ruxsat bering.'); });
+    if (!list.length) throw new Error(tr('err.bank'));
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error(tr('err.mic')); });
     test = { exam, list, i: 0, stream };
     drawNav(); show();
   } catch (e) { fail(e, "go('home')"); }
 }
 function show() {
   const x = test.list[test.i];
-  view.innerHTML = `<div class="exam-head"><button type="button" class="btn btn--ghost btn--sm" onclick="quit()">Chiqish</button><span class="exam-progress">Savol ${test.i + 1} / ${test.list.length}</span></div>
+  view.innerHTML = `<div class="exam-head"><button type="button" class="btn btn--ghost btn--sm" onclick="quit()">${esc(tr('exam.quit'))}</button><span class="exam-progress">${esc(tr('exam.progress', { i: test.i + 1, n: test.list.length }))}</span></div>
     <article class="card qcard">
       <span class="eyebrow">Part ${esc(x.part)} · ${test.exam === 'ielts' ? 'IELTS' : 'Multilevel'}</span>
       <h2>${esc(x.q)}</h2>
       ${x.list ? `<ul>${x.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
-      ${x.pro ? `<div class="arguments"><div><b>For</b><ul>${x.pro.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div><div><b>Against</b><ul>${x.con.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></div>` : ''}
-      ${x.img ? `<div class="photo-pair"><img class="pic" src="${esc(x.img)}" alt="Solishtirish uchun ikkita rasm"><div class="pair-labels"><span>Picture A</span><span>Picture B</span></div></div>` : ''}
+      ${x.pro ? `<div class="arguments"><div><b>${esc(tr('exam.for'))}</b><ul>${x.pro.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div><div><b>${esc(tr('exam.against'))}</b><ul>${x.con.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></div>` : ''}
+      ${x.img ? `<div class="photo-pair"><img class="pic" src="${esc(x.img)}" alt="${esc(tr('exam.imgAlt'))}"><div class="pair-labels"><span>${esc(tr('exam.picA'))}</span><span>${esc(tr('exam.picB'))}</span></div></div>` : ''}
       <div class="timer-wrap"><div class="ring" id="ring" role="timer"><div class="ring-inner"><span class="num" id="time">0:00</span><span class="phase" id="phase"></span></div></div></div>
       <button type="button" class="btn btn--wide" id="act"></button>
     </article>`;
-  countdown(x.prep, 'Tayyorlaning', record);
-  act('Hozir boshlash', record);
+  countdown(x.prep, tr('exam.getReady'), record);
+  act(tr('exam.startNow'), record);
 }
 const act = (label, fn) => { const b = document.getElementById('act'); b.textContent = label; b.onclick = fn; };
 function countdown(sec, label, done) {
@@ -622,20 +944,20 @@ function record() {
   };
   rec.start();
   const stop = () => { clearInterval(test.timer); if (rec.state !== 'inactive') rec.stop(); };
-  countdown(x.sec, 'Gapiring', stop);
-  act('To‘xtatish va yuborish', stop);
+  countdown(x.sec, tr('exam.speaking'), stop);
+  act(tr('exam.stopSend'), stop);
 }
 async function send() {
   const run = test, box = document.querySelector('.card');
   if (!box) return;
-  box.innerHTML = `<div class="thinking"><span class="spinner" aria-hidden="true"></span><h2>Javob baholanmoqda</h2><p>Bir daqiqagacha vaqt olishi mumkin. Sahifani yopmang.</p></div>`;
+  box.innerHTML = `<div class="thinking"><span class="spinner" aria-hidden="true"></span><h2>${esc(tr('exam.scoring'))}</h2><p>${esc(tr('exam.scoringSub'))}</p></div>`;
   try {
     const a = await api('/api/answers', { method: 'POST', body: run.fd });
     if (test !== run) return;
     const last = run.i === run.list.length - 1;
-    box.outerHTML = result(a) + `<button type="button" class="btn btn--wide" style="margin-bottom:14px" onclick="${last ? 'quit()' : 'test.i++;show()'}">${last ? 'Yakunlash' : 'Keyingi savol'}</button>`;
+    box.outerHTML = result(a) + `<button type="button" class="btn btn--wide" style="margin-bottom:14px" onclick="${last ? 'quit()' : 'test.i++;show()'}">${esc(last ? tr('exam.finish') : tr('exam.next'))}</button>`;
   } catch (e) {
-    if (test === run) box.innerHTML = `<div class="thinking"><h2>Xatolik yuz berdi</h2><p>${esc(e.message)}</p><p>Yozuvingiz saqlanib turibdi.</p><button type="button" class="btn btn--wide" onclick="send()">Qayta yuborish</button></div>`;
+    if (test === run) box.innerHTML = `<div class="thinking"><h2>${esc(tr('err.title'))}</h2><p>${esc(e.message)}</p><p>${esc(tr('exam.saved'))}</p><button type="button" class="btn btn--wide" onclick="send()">${esc(tr('exam.resend'))}</button></div>`;
   }
 }
 function quit() {
@@ -645,11 +967,10 @@ function quit() {
 }
 
 async function boot() {
-  view.innerHTML = `<div class="boot"><div class="boot-mark" aria-hidden="true">S</div><p class="eyebrow">SpeakUp</p><p>Sahifa yuklanmoqda…</p></div>`;
+  view.innerHTML = `<div class="boot"><div class="boot-mark" aria-hidden="true">S</div><p class="eyebrow">SpeakUp</p><p>${esc(tr('boot.loading'))}</p></div>`;
   try { await go('home'); } catch (e) { fail(e, 'boot()'); }
 }
 boot();
-
 
 </script>
 </body>
