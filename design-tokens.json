@@ -1,0 +1,122 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "name": "SpeakUp — Editorial Studio",
+  "version": "1.0.0",
+  "color": {
+    "light": {
+      "paper": "#F3EDE2",
+      "paper-2": "#EAE2D2",
+      "surface": "#FFFCF5",
+      "surface-2": "#F8F3E8",
+      "ink": "#17150F",
+      "ink-2": "#3F3A31",
+      "muted": "#665E51",
+      "line": "#E0D6C3",
+      "line-strong": "#C9BCA4",
+      "accent": "#C63A12",
+      "accent-hi": "#DB4A1F",
+      "accent-deep": "#8F2708",
+      "accent-wash": "#F9DFD3",
+      "pine": "#163E33",
+      "pine-2": "#205446",
+      "pine-wash": "#DCEAE4",
+      "hero-bg": "#163E33",
+      "hero-fg": "#F6F1E7",
+      "hero-muted": "#B9D4C8",
+      "hero-line": "rgba(246,241,231,.16)",
+      "ok-bg": "#D9EBE1",
+      "ok-fg": "#14573F",
+      "warn-bg": "#F9E8C4",
+      "warn-fg": "#754B05",
+      "bad-bg": "#F6D9D0",
+      "bad-fg": "#87220E"
+    },
+    "dark": {
+      "paper": "#12100C",
+      "paper-2": "#0B0A08",
+      "surface": "#1A1712",
+      "surface-2": "#221E18",
+      "ink": "#F4EEE2",
+      "ink-2": "#D6CCBA",
+      "muted": "#A69C8A",
+      "line": "#322D25",
+      "line-strong": "#4B4338",
+      "accent": "#FF7A4D",
+      "accent-hi": "#FF906B",
+      "accent-deep": "#FFA784",
+      "accent-wash": "#3B2016",
+      "pine": "#2E6E5B",
+      "pine-2": "#3A816C",
+      "pine-wash": "#1B352D",
+      "hero-bg": "#1C4A3D",
+      "hero-fg": "#F6F1E7",
+      "hero-muted": "#BFD8CD",
+      "hero-line": "rgba(246,241,231,.16)",
+      "ok-bg": "#17382C",
+      "ok-fg": "#8FE0BF",
+      "warn-bg": "#3A2B0E",
+      "warn-fg": "#F3CC7E",
+      "bad-bg": "#3D1C14",
+      "bad-fg": "#FFAD98"
+    }
+  },
+  "typography": {
+    "display": "'Fraunces', Georgia, 'Times New Roman', serif",
+    "sans": "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "scale": {
+      "h1": "clamp(32px, 9vw, 42px)",
+      "h2": "23px",
+      "exam-title": "clamp(27px, 7.5vw, 33px)",
+      "question": "clamp(22px, 6vw, 27px)",
+      "body": "15px",
+      "small": "13.5px",
+      "caption": "12px",
+      "eyebrow": "10.5px",
+      "score": "56px",
+      "timer": "40px"
+    },
+    "weight": {
+      "body": 400,
+      "bold": 700,
+      "extrabold": 800,
+      "display": 600,
+      "display-italic": 500
+    },
+    "tracking": {
+      "eyebrow": ".16em",
+      "display": "-.02em",
+      "body": "0"
+    }
+  },
+  "spacing": {
+    "unit": "4px",
+    "scale": ["4px", "6px", "8px", "10px", "12px", "14px", "16px", "18px", "20px", "22px", "24px", "26px", "28px", "36px"]
+  },
+  "radius": {
+    "sm": "10px",
+    "md": "16px",
+    "lg": "22px",
+    "xl": "28px",
+    "pill": "999px",
+    "nav": "26px"
+  },
+  "shadow": {
+    "light": {
+      "sm": "0 1px 2px rgba(23,21,15,.05), 0 10px 24px -18px rgba(23,21,15,.35)",
+      "lg": "0 24px 48px -24px rgba(23,21,15,.38), 0 2px 6px rgba(23,21,15,.06)"
+    },
+    "dark": {
+      "sm": "0 1px 2px rgba(0,0,0,.3), 0 10px 24px -16px rgba(0,0,0,.7)",
+      "lg": "0 24px 48px -20px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.4)"
+    }
+  },
+  "motion": {
+    "fast": "160ms",
+    "enter": "360ms cubic-bezier(.2,.7,.3,1)",
+    "reduced": "prefers-reduced-motion: reduce honored"
+  },
+  "breakpoints": {
+    "narrow": "360px",
+    "content-max": "500px"
+  }
+}

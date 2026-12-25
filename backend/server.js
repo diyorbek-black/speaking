@@ -48,17 +48,12 @@ const guard = (req, res, next) => wrap(async () => {
   next();
 })(req, res);
 const used = async id => (await q(`SELECT count(*)::int n FROM sp_answers WHERE tg_id=$1 AND created_at > now() - interval '24 hours'`, [id]))[0].n;
-const me = async u => ({ name: u.name, username: u.username, id: String(u.tg_id), admin: isAdmin(u.tg_id),
+// Ism har doim Telegram profilidan olinadi (first_name -> username -> zaxira)
+const me = async u => ({ name: u.first_name || u.username || 'Foydalanuvchi', username: u.username, id: String(u.tg_id), admin: isAdmin(u.tg_id),
   free: status(u) === 'free' ? u.reason : null, left: Math.max(0, LIMIT - await used(u.tg_id)) });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.get('/api/me', guard, wrap(async (req, res) => res.json(await me(req.user))));
-app.put('/api/me', guard, wrap(async (req, res) => {
-  const name = String(req.body.name || '').trim().slice(0, 40);
-  if (name.length < 2) return res.status(400).json({ error: 'Ismingizni kiriting.' });
-  const [u] = await q('UPDATE sp_users SET name=$1 WHERE tg_id=$2 RETURNING *', [name, req.user.tg_id]);
-  res.json(await me(u));
-}));
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4e6 } });
 const busy = new Set();

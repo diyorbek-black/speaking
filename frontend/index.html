@@ -3,47 +3,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SpeakUp</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F3EDE2">
+<title>SpeakUp — Speaking Studio</title>
+<meta name="description" content="IELTS va Multilevel speaking uchun real taymerlar, yozib olish va AI bahosi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2317150F'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-style='italic' font-size='38' fill='%23F3EDE2' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--ink:#171a3d;--soft:#60668f;--blue:#3b4ce0;--coral:#ff6a52;--line:#dfe2f5}
+/* ============================================================
+   SpeakUp Design System — "Editorial Studio"
+   Warm paper, ink, vermillion accent, deep pine.
+   Display: Fraunces · UI: Manrope · 4px spacing rhythm.
+   ============================================================ */
+:root{
+  color-scheme:light dark;
+  --paper:#F3EDE2; --paper-2:#EAE2D2;
+  --surface:#FFFCF5; --surface-2:#F8F3E8;
+  --ink:#17150F; --ink-2:#3F3A31; --muted:#665E51;
+  --line:#E0D6C3; --line-strong:#C9BCA4;
+  --accent:#C63A12; --accent-hi:#DB4A1F; --accent-deep:#8F2708; --accent-wash:#F9DFD3;
+  --pine:#163E33; --pine-2:#205446; --pine-wash:#DCEAE4;
+  --hero-bg:#163E33; --hero-fg:#F6F1E7; --hero-muted:#B9D4C8; --hero-line:rgba(246,241,231,.16);
+  --ok-bg:#D9EBE1; --ok-fg:#14573F;
+  --warn-bg:#F9E8C4; --warn-fg:#754B05;
+  --bad-bg:#F6D9D0; --bad-fg:#87220E;
+  --glow-a:rgba(198,58,18,.10); --glow-b:rgba(22,62,51,.12);
+  --display:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:28px;
+  --sh-sm:0 1px 2px rgba(23,21,15,.05),0 10px 24px -18px rgba(23,21,15,.35);
+  --sh-lg:0 24px 48px -24px rgba(23,21,15,.38),0 2px 6px rgba(23,21,15,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12100C; --paper-2:#0B0A08;
+    --surface:#1A1712; --surface-2:#221E18;
+    --ink:#F4EEE2; --ink-2:#D6CCBA; --muted:#A69C8A;
+    --line:#322D25; --line-strong:#4B4338;
+    --accent:#FF7A4D; --accent-hi:#FF906B; --accent-deep:#FFA784; --accent-wash:#3B2016;
+    --pine:#2E6E5B; --pine-2:#3A816C; --pine-wash:#1B352D;
+    --hero-bg:#1C4A3D; --hero-fg:#F6F1E7; --hero-muted:#BFD8CD; --hero-line:rgba(246,241,231,.16);
+    --ok-bg:#17382C; --ok-fg:#8FE0BF;
+    --warn-bg:#3A2B0E; --warn-fg:#F3CC7E;
+    --bad-bg:#3D1C14; --bad-fg:#FFAD98;
+    --glow-a:rgba(255,122,77,.08); --glow-b:rgba(46,110,91,.14);
+    --sh-sm:0 1px 2px rgba(0,0,0,.3),0 10px 24px -16px rgba(0,0,0,.7);
+    --sh-lg:0 24px 48px -20px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.4);
+  }
+}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{font:15px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:#eef0fc;min-height:100vh;padding:20px 16px calc(110px + env(safe-area-inset-bottom))}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 10% 92%,#8f9bff 0,transparent 38%),radial-gradient(circle at 92% 82%,#ffb09f 0,transparent 34%),radial-gradient(circle at 90% 0,#c5ccff 0,transparent 40%)}
-main{max-width:500px;margin:auto}
-h1,h2,.num{font-family:'Bricolage Grotesque',sans-serif;line-height:1.1;letter-spacing:-.02em}
-h1{font-size:34px;margin-bottom:18px}h2{font-size:20px}
-p{color:var(--soft)}
-.card{background:#fff;border-radius:24px;padding:18px;margin-bottom:12px}
-.hero{background:var(--blue);color:#fff}.hero p{color:#dfe2ff}
-button{font:600 15px Figtree,system-ui,sans-serif;border:0;border-radius:16px;padding:13px 16px;background:var(--ink);color:#fff;cursor:pointer}
-button:disabled{opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid var(--coral)}
-.light{background:#eef0fc;color:var(--ink)}.wide{width:100%;margin-top:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.part{display:flex;justify-content:space-between;width:100%;text-align:left;margin-top:8px}
-.part small{font-weight:400;opacity:.7}
-input{width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid var(--line);margin-top:14px}
-.num{font-size:42px;font-weight:800}
-nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;margin:auto;display:flex;padding:7px;border-radius:30px;background:rgba(255,255,255,.34);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(23,26,61,.18)}
-nav button{flex:1;background:none;color:var(--soft);font-size:11px;padding:7px 0;border-radius:23px;display:grid;justify-items:center;gap:2px}
-nav button.on{background:rgba(255,255,255,.8);color:var(--blue);box-shadow:0 4px 12px rgba(59,76,224,.18)}
+html{-webkit-text-size-adjust:100%}
+body{
+  font:400 15px/1.55 var(--sans);color:var(--ink);min-height:100vh;min-height:100dvh;
+  background:radial-gradient(120% 55% at 100% -10%,var(--glow-a),transparent 62%),radial-gradient(90% 45% at -10% 100%,var(--glow-b),transparent 65%),var(--paper);
+  background-attachment:fixed;
+  padding:18px 16px calc(118px + env(safe-area-inset-bottom));
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+main{max-width:500px;margin:0 auto}
+h1,h2,.num{font-family:var(--display);font-weight:600;line-height:1.06;letter-spacing:-.02em}
+h1{font-size:clamp(32px,9vw,42px)}
+h2{font-size:23px}
+p{color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent-wash);color:var(--accent-deep)}
+svg{display:block}
+.eyebrow{font:800 10.5px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:14px;font:700 15px/1.2 var(--sans);background:var(--ink);color:var(--paper);box-shadow:var(--sh-sm);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn--paper{background:var(--hero-fg);color:var(--pine);box-shadow:none}
+.btn--paper:hover{background:#fff}
+.btn--ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn--ghost:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.btn--sm{min-height:44px;padding:9px 14px;border-radius:13px;font-size:13.5px}
+.btn--wide{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 11.5px/1.25 var(--sans);background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.chip--accent{background:var(--accent-wash);color:var(--accent-deep);border-color:transparent}
+.chip--hero{background:rgba(246,241,231,.12);color:var(--hero-fg);border-color:var(--hero-line)}
+.chip--ok{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+.chip--warn{background:var(--warn-bg);color:var(--warn-fg);border-color:transparent}
+.chip--bad{background:var(--bad-bg);color:var(--bad-fg);border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;margin-bottom:14px;box-shadow:var(--sh-sm)}
+
+/* Top bar & home */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:.01em;line-height:1.15}
+.brand-mark{flex:none;width:34px;height:34px;border-radius:11px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 19px/1 var(--display);font-style:italic;padding-bottom:2px}
+.brand small{display:block;font:700 9px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--accent-wash);color:var(--accent-deep);display:grid;place-items:center;font:600 17px/1 var(--display);border:1px solid var(--line)}
+.intro{margin-bottom:22px}
+.intro h1{margin:8px 0 10px}
+.intro h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+.intro .lede{max-width:38ch;font-size:14.5px}
+.page-title{margin-bottom:6px}
+.page-sub{font-size:13.5px;margin-bottom:16px;max-width:36ch}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 2px 12px}
+.sec-head h2{font-size:21px}
+
+/* Exam cards */
+.exam{border-radius:var(--r-xl);padding:22px;margin-bottom:14px;position:relative;overflow:hidden;border:1px solid transparent}
+.exam--pine{background:var(--hero-bg);color:var(--hero-fg);box-shadow:var(--sh-lg)}
+.exam--pine::before{content:"";position:absolute;right:-48px;top:-48px;width:172px;height:172px;border-radius:50%;border:28px solid rgba(246,241,231,.07);pointer-events:none}
+.exam--paper{background:var(--surface);border-color:var(--line);box-shadow:var(--sh-sm)}
+.exam > *{position:relative;z-index:1}
+.exam-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.exam-kicker{font:800 10.5px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--hero-muted)}
+.exam--paper .exam-kicker{color:var(--accent-deep)}
+.exam h2{font-size:clamp(27px,7.5vw,33px);margin:0 0 6px;letter-spacing:-.025em}
+.exam > p{font-size:13.5px;color:var(--hero-muted);margin-bottom:16px;max-width:36ch}
+.exam--paper > p{color:var(--muted)}
+.parts{display:grid;gap:6px;margin-bottom:16px}
+.part{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;min-height:56px;border-radius:16px;background:rgba(246,241,231,.08);border:1px solid var(--hero-line);color:var(--hero-fg);transition:background .16s ease,transform .16s ease}
+.part:hover{background:rgba(246,241,231,.14);transform:translateX(2px)}
+.exam--paper .part{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.exam--paper .part:hover{background:var(--paper-2);border-color:var(--line-strong)}
+.part-no{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:600 13px/1 var(--display);background:rgba(246,241,231,.12);color:var(--hero-fg)}
+.exam--paper .part-no{background:var(--accent-wash);color:var(--accent-deep)}
+.part-info{flex:1;min-width:0}
+.part-info b{display:block;font-size:14px;font-weight:700;line-height:1.25}
+.part-info small{display:block;font-size:11.5px;color:var(--hero-muted);margin-top:2px}
+.exam--paper .part-info small{color:var(--muted)}
+.part > svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+
+/* Quota strip */
+.quota{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-sm);margin-bottom:16px}
+.quota-icon{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--pine-wash);color:var(--pine)}
+.quota-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quota b{display:block;font-size:14px;line-height:1.3}
+.quota p{font-size:12.5px;margin-top:1px;line-height:1.4}
+.quota--warn .quota-icon{background:var(--warn-bg);color:var(--warn-fg)}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:18px 0 0;line-height:1.55}
+
+/* Bottom nav */
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:472px;margin:0 auto;display:flex;gap:4px;padding:6px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-lg);z-index:20}
 nav[hidden]{display:none}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ring{--p:0;width:170px;height:170px;margin:20px auto;border-radius:50%;background:conic-gradient(var(--coral) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
-.ring div{width:148px;height:148px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center}
-.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pic{width:100%;border-radius:14px;margin-top:12px}textarea,select{width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);margin-top:8px}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts button{flex:1;padding:9px}
-.bar{height:8px;border-radius:8px;background:var(--line);margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:8px;background:var(--blue)}
-ul{padding-left:18px;margin-top:8px}audio{width:100%;margin-top:10px}details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+nav button{flex:1;min-height:50px;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 2px;border-radius:20px;color:var(--muted);font:700 10.5px/1 var(--sans);letter-spacing:.01em;transition:color .16s ease,background .16s ease}
+nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--ink);color:var(--paper)}
+/* Results */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+.seg button{min-height:44px;border-radius:12px;font:700 13.5px/1 var(--sans);color:var(--muted);transition:background .16s ease,color .16s ease}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+.summary{background:var(--hero-bg);color:var(--hero-fg);border-color:transparent;box-shadow:var(--sh-lg)}
+.summary .eyebrow{color:var(--hero-muted)}
+.avg{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.avg .num{font-size:56px;line-height:.95;color:var(--hero-fg)}
+.avg-max{font:700 16px/1 var(--sans);color:var(--hero-muted)}
+.summary-note{font-size:12.5px;color:var(--hero-muted);margin:4px 0 18px}
+.summary .row span{color:var(--hero-muted);font-size:12.5px;text-transform:capitalize}
+.summary .row strong{font-size:12.5px;color:var(--hero-fg)}
+.summary .bar{background:rgba(246,241,231,.16)}
+.summary .bar i{background:var(--hero-fg)}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:4px 0 11px}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.rcard{padding:18px}
+.rcard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.rcard-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score-pill{flex:none;min-width:64px;text-align:center;padding:8px 12px 7px;border-radius:16px;background:var(--accent-wash);color:var(--accent-deep);line-height:1}
+.score-pill b{display:block;font:600 25px/1 var(--display);letter-spacing:-.02em}
+.score-pill small{display:block;font:800 9px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-top:3px;opacity:.85}
+.score-pill--sm{min-width:44px;padding:6px 9px;border-radius:12px}
+.score-pill--sm b{font-size:17px}
+.rcard .q{color:var(--ink-2);font-size:14px;line-height:1.5;margin:2px 0 12px}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font:700 13.5px/1.2 var(--sans);color:var(--ink-2)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s ease}
+details[open] summary::after{transform:rotate(-135deg)}
+.detail-body{padding:6px 0 2px}
+.detail-body .row span{font-size:12.5px;color:var(--muted);text-transform:capitalize}
+.detail-body .row strong{font-size:12.5px}
+.detail-body .bar{height:6px;margin:4px 0 12px}
+.detail-body p{font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-bottom:10px}
+.detail-body p b{color:var(--ink)}
+.mistakes{list-style:none;display:grid;gap:8px;margin:2px 0 12px;padding:0}
+.mistakes li{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.mistakes s{color:var(--bad-fg);text-decoration-color:currentColor}
+.mistakes b{color:var(--ok-fg)}
+.mistakes span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.tips{list-style:none;display:grid;gap:6px;margin:2px 0 12px;padding:0}
+.tips li{position:relative;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.tips li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.empty{text-align:center;padding:36px 22px}
+.empty .icon{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.empty .icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.empty h2{font-size:23px;margin-bottom:6px}
+.empty p{font-size:13.5px;max-width:32ch;margin:0 auto}
+.empty .btn{margin-top:16px}
+
+/* Recordings */
+.rec{padding:16px 18px;border-radius:var(--r-lg)}
+.rec .q{font-size:14px;color:var(--ink-2);line-height:1.48;margin:10px 0 12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+audio{width:100%;height:40px;margin-top:10px}
+
+/* Profile */
+.profile-card{text-align:center;padding:28px 20px 24px}
+.avatar-lg{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--accent-wash);color:var(--accent-deep);font:600 38px/1 var(--display);border:1px solid var(--line)}
+.profile-card h2{font-size:29px}
+.profile-handle{font-size:14px;color:var(--muted);margin-top:4px}
+.profile-id{font:800 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.info-card{padding:6px 18px}
+.info-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.info-row:last-child{border-bottom:0}
+.info-row span{color:var(--muted)}
+.info-row b{font-weight:700;text-align:right}
+
+/* Admin */
+.search{position:relative;margin-bottom:14px}
+.search input{width:100%;height:48px;padding:0 14px 0 42px;border-radius:15px;border:1px solid var(--line);background:var(--surface);font-size:14px;box-shadow:var(--sh-sm);transition:border-color .16s ease}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ucard{padding:16px 18px;border-radius:var(--r-lg);margin-bottom:10px}
+.ucard .row strong{font-size:15px}
+.ucard .meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.ucard .reason{font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;line-height:1.5}
+.ucard .acts{margin-top:12px}
+.ucard .form{display:grid;gap:8px;margin-top:10px}
+.ucard .form:empty{display:none}
+.form select,.form textarea{width:100%;border-radius:13px;border:1px solid var(--line);background:var(--surface);padding:11px 12px;font-size:13.5px;color:var(--ink)}
+.form textarea{min-height:76px;resize:vertical}
+.form select:focus,.form textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+/* Exam screen */
+.exam-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.exam-progress{font:800 11.5px/1 var(--sans);letter-spacing:.08em;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 13px}
+.qcard{padding:22px}
+.qcard > .eyebrow{display:block;color:var(--accent-deep);margin-bottom:8px}
+.qcard h2{font-size:clamp(22px,6vw,27px);line-height:1.18;letter-spacing:-.015em}
+.qcard ul{margin:12px 0 0;padding-left:18px;display:grid;gap:6px}
+.qcard li{font-size:14px;color:var(--ink-2);line-height:1.45}
+.qcard li::marker{color:var(--accent)}
+.photo-pair .pic{width:100%;display:block;border-radius:16px;border:1px solid var(--line);aspect-ratio:4/3;object-fit:cover;margin-top:12px;background:var(--surface-2)}
+.pair-labels{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;font:700 12px/1 var(--sans);color:var(--ink-2)}
+.arguments{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.arguments > div{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.arguments b{display:block;font:800 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:6px}
+.arguments ul{margin:0;padding-left:16px;display:grid;gap:4px}
+.arguments li{font-size:12.5px;line-height:1.4}
+.timer-wrap{display:grid;place-items:center;margin:26px 0 22px}
+.ring{--p:0;width:174px;height:174px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p) * 1%),var(--line-strong) 0);display:grid;place-items:center;position:relative}
+.ring::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px dashed var(--line);pointer-events:none}
+.ring-inner{width:146px;height:146px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-content:center;justify-items:center;text-align:center;box-shadow:var(--sh-sm)}
+.ring .num{font-size:40px;font-variant-numeric:tabular-nums;line-height:1}
+.ring .phase{font:800 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+
+/* Loading & states */
+.thinking{display:grid;justify-items:center;text-align:center;gap:6px;padding:18px 6px}
+.thinking h2{font-size:22px}
+.thinking p{font-size:13.5px;max-width:32ch}
+.thinking .btn{margin-top:12px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;margin-bottom:8px}
+.boot{display:grid;justify-items:center;text-align:center;gap:8px;padding:22vh 20px 0}
+.boot-mark{width:56px;height:56px;border-radius:18px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 28px/1 var(--display);font-style:italic;padding-bottom:3px;animation:pulse 1.4s ease-in-out infinite}
+.boot p{font-size:13.5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.94);opacity:.72}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card,.exam,.intro,.ucard,.rcard{animation:rise .36s cubic-bezier(.2,.7,.3,1) both}
+@media (max-width:360px){
+  .arguments{grid-template-columns:1fr}
+  .exam{padding:18px}
+  .qcard{padding:18px}
+}
+@media (hover:none){
+  .btn:hover,.part:hover,.seg button:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 </head>
 <body>
 <main id="view"></main>
-<nav id="nav" hidden></nav>
+<nav id="nav" hidden aria-label="Asosiy navigatsiya"></nav>
 <script>
-const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#eef0fc');
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const chrome = tg?.colorScheme === 'dark' ? '#12100C' : '#F3EDE2';
+tg?.setHeaderColor?.(chrome); tg?.setBackgroundColor?.(chrome);
 const view = document.getElementById('view'), nav = document.getElementById('nav');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const notify = m => tg?.showAlert ? tg.showAlert(m) : alert(m);
 let me, answers = [], test = null, tab = 'home', resExam = 'multilevel';
 
 async function api(url, opts = {}, raw) {
@@ -57,8 +314,17 @@ const json = (method, body) => ({ method, headers: { 'Content-Type': 'applicatio
 let bank;
 const Q = (q, sec, prep, extra) => ({ q, sec, prep, ...extra });
 const BANK = {
-  multilevel: { '1.1': ['Shaxsiy savollar'], '1.2': ['Rasmlarni solishtirish'], '2': ['Cue card'], '3': ['For and against'] },
-  ielts: { '1': ['Introduction'], '2': ['Cue card'], '3': ['Discussion'] }
+  multilevel: {
+    '1.1': { title: 'Shaxsiy savollar', meta: '3 savol · 30 soniya' },
+    '1.2': { title: 'Rasmlarni solishtirish', meta: '2 rasm · 45 va 30 soniya' },
+    '2': { title: 'Cue card', meta: '1 daq. tayyorgarlik · 2 daq. gapirish' },
+    '3': { title: 'For and against', meta: '1 daq. tayyorgarlik · 2 daq. gapirish' }
+  },
+  ielts: {
+    '1': { title: 'Introduction & interview', meta: '3 savol · 30 soniya' },
+    '2': { title: 'Cue card', meta: '1 daq. tayyorgarlik · 2 daq. gapirish' },
+    '3': { title: 'Discussion', meta: '3 savol · 60 soniya' }
+  }
 };
 const rnd = n => Math.random() * n | 0, pick = a => a[rnd(a.length)];
 const shuffle = a => [...a].sort(() => Math.random() - .5);
@@ -83,101 +349,262 @@ async function questions(exam, part) {
   return list.map(x => ({ ...x, part }));
 }
 
-const ICON = {  home:['Home','<path d="M3 11l9-8 9 8M5 9v12h14V9"/>'], results:['Results','<path d="M5 21V11M12 21V4M19 21v-7"/>'], recs:['Recordings','<path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/>'], profile:['Profile','<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/>'], admin:['Admin','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'] };
+const ICON = { home:['Home','<path d="M3 11l9-8 9 8M5 9v12h14V9"/>'], results:['Results','<path d="M5 21V11M12 21V4M19 21v-7"/>'], recs:['Recordings','<path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/>'], profile:['Profile','<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/>'], admin:['Admin','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'] };
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICO = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  results: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>'
+};
+const initial = name => (String(name || '?').trim()[0] || '?').toUpperCase();
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const dateLine = () => { const d = new Date(); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Xayrli tong' : h < 18 ? 'Xayrli kun' : 'Xayrli kech'; };
+const topbar = (showAvatar = true) => `<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>SpeakUp<small>Speaking Studio</small></span></div>${showAvatar && me ? `<div class="avatar" aria-hidden="true">${esc(initial(me.name))}</div>` : ''}</header>`;
+
 function drawNav() {
-  nav.hidden = !!test || !me?.name;
-  nav.innerHTML = Object.entries(ICON).filter(([k]) => k !== 'admin' || me?.admin).map(([k,[l,i]]) => `<button class="${k===tab?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${i}</svg>${l}</button>`).join('');
+  nav.hidden = !!test || !me;
+  nav.innerHTML = Object.entries(ICON).filter(([k]) => k !== 'admin' || me?.admin).map(([k,[l,i]]) => `<button type="button" class="${k === tab ? 'on' : ''}" onclick="go('${k}')" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${l}</button>`).join('');
 }
 async function go(t) {
-  tab = t; drawNav();
+  tab = t;
   try {
     if (t === 'results' || t === 'recs') answers = await api('/api/answers');
     if (t === 'home' || t === 'profile') me = await api('/api/me');
     if (t === 'admin') users = await api('/api/admin/users');
-    if (tab === t) PAGES[t]();
+    if (tab !== t) return;
+    drawNav();
+    PAGES[t]();
   } catch (e) { fail(e, `go('${t}')`); }
 }
-const fail = (e, retry) => view.innerHTML = `<div class="card"><h2>${esc(e.message)}</h2><button class="wide" onclick="${retry}">Qayta urinish</button></div>`;
-
-const card = (exam, title, sub, cls) => `<div class="card ${cls}"><h2>${title}</h2><p>${sub}</p>${Object.entries(BANK[exam]).sort().map(([p,[n]]) => `<button class="part light" onclick="start('${exam}',['${p}'])"><span>Part ${p}</span><small>${n}</small></button>`).join('')}<button class="wide ${cls?'light':''}" onclick="start('${exam}',Object.keys(BANK.${exam}).sort())">To‘liq mock boshlash</button></div>`;
-const PAGES = {
-  home: () => view.innerHTML = `<h1>Salom, ${esc(me.name)}</h1>${card('multilevel','Multilevel Speaking','CEFR, 0–75 ball','hero')}${card('ielts','IELTS Speaking','Band 0–9','')}<p>Ballar AI bahosi, rasmiy natija emas. ${me.free ? 'Sizga cheksiz bepul foydalanish berilgan. Sabab: ' + esc(me.free) : me.admin ? '' : `Bugun ${me.left} ta tekshiruv qoldi.`}</p>`,
-  results: () => {
-    const l = answers.filter(a => a.exam === resExam), avg = f => l.length ? l.slice(0,10).reduce((s,a) => s + f(a), 0) / Math.min(10,l.length) : 0;
-    const score = avg(a => +a.score), max = resExam === 'ielts' ? 9 : 75;
-    view.innerHTML = `<h1>Natijalar</h1><div class="row" style="margin-bottom:12px">${['multilevel','ielts'].map(e => `<button style="flex:1" class="${e===resExam?'':'light'}" onclick="resExam='${e}';PAGES.results()">${e==='ielts'?'IELTS':'Multilevel'}</button>`).join('')}</div>` + (l.length ? `<div class="card"><p>Oxirgi ${Math.min(10,l.length)} javob o‘rtachasi</p><div class="num">${resExam==='ielts'?(Math.round(score*2)/2).toFixed(1):Math.round(score)} / ${max}</div>${bars(Object.fromEntries(['fluency','lexical','grammar','pronunciation'].map(k => [k, Math.round(avg(a => a.detail.criteria[k])*10)/10])), max)}</div>${l.map(result).join('')}` : '<div class="card"><h2>Hali javob yo‘q</h2><p>Home bo‘limidan birorta Part ni boshlang.</p></div>');
-  },
-  recs: () => view.innerHTML = `<h1>Yozuvlar</h1>${answers.filter(a => a.has_audio).map(a => `<div class="card"><div class="row"><strong>${a.exam==='ielts'?'IELTS':'Multilevel'} ${esc(a.part)}</strong><span>${+a.score}</span></div><p>${esc(a.question)}</p><div class="row" style="margin-top:10px"><button onclick="play(${a.id},this)">Tinglash</button><button class="light" onclick="del(${a.id},this)">O‘chirish</button></div></div>`).join('') || '<div class="card"><h2>Yozuv yo‘q</h2></div>'}`,
-  profile: () => view.innerHTML = `<h1>Profil</h1><div class="card"><h2>${esc(me.name)}</h2><p>${me.username ? '@'+esc(me.username) : ''}<br>ID: ${me.id}</p><button class="wide" onclick="askName()">Ismni o‘zgartirish</button></div>`
+const fail = (e, retry) => view.innerHTML = `<div class="card empty"><div class="icon">${ICO.clock}</div><h2>Xatolik yuz berdi</h2><p>${esc(e.message)}</p><button type="button" class="btn btn--wide" onclick="${retry}">Qayta urinish</button></div>`;
+const partRow = (exam, p) => {
+  const x = BANK[exam][p];
+  return `<button type="button" class="part" onclick="start('${exam}',['${p}'])"><span class="part-no">${esc(p)}</span><span class="part-info"><b>${esc(x.title)}</b><small>${esc(x.meta)}</small></span>${ARROW}</button>`;
 };
-const bars = (c, max) => Object.entries(c).map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div><div class="bar"><i style="width:${v/max*100}%"></i></div>`).join('');
+const examCard = exam => {
+  const pine = exam === 'multilevel';
+  const meta = pine
+    ? { kicker: 'Milliy sertifikat', title: 'Multilevel Speaking', sub: 'CEFR A1–C1 · 0–75 ball · 3 part', chip: 'A1–C1', cls: 'exam--pine', chipCls: 'chip--hero', btn: 'btn--paper' }
+    : { kicker: 'Xalqaro imtihon', title: 'IELTS Speaking', sub: 'Band 0–9 · 3 part · haqiqiy imtihon formati', chip: 'Band 0–9', cls: 'exam--paper', chipCls: 'chip--accent', btn: '' };
+  const keys = Object.keys(BANK[exam]).sort();
+  return `<article class="exam ${meta.cls}">
+    <div class="exam-top"><span class="exam-kicker">${meta.kicker}</span><span class="chip ${meta.chipCls}">${meta.chip}</span></div>
+    <h2>${meta.title}</h2>
+    <p>${meta.sub}</p>
+    <div class="parts">${keys.map(p => partRow(exam, p)).join('')}</div>
+    <button type="button" class="btn ${meta.btn} btn--wide" onclick="start('${exam}',[${keys.map(k => `'${k}'`).join(',')}])">To‘liq mock boshlash ${ARROW}</button>
+  </article>`;
+};
+
+const PAGES = {
+  home: () => {
+    const left = me?.left ?? 0;
+    const quota = me?.free
+      ? `<div class="quota"><div class="quota-icon">${ICO.spark}</div><div><b>Cheksiz bepul foydalanish</b><p>Sabab: ${esc(me.free)}</p></div></div>`
+      : me?.admin
+        ? `<div class="quota"><div class="quota-icon">${ICO.shield}</div><div><b>Admin rejimi</b><p>Cheklovlar sizga ta’sir qilmaydi.</p></div></div>`
+        : `<div class="quota ${left === 0 ? 'quota--warn' : ''}"><div class="quota-icon">${left === 0 ? ICO.clock : ICO.mic}</div><div><b>${left === 0 ? 'Kunlik limit tugadi' : `Bugun ${left} ta tekshiruv qoldi`}</b><p>${left === 0 ? '24 soatdan keyin yana urinib ko‘ring.' : 'Har bir javob AI orqali baholanadi.'}</p></div></div>`;
+    view.innerHTML = topbar() + `<section class="intro">
+        <p class="eyebrow">${dateLine()} · Speaking amaliyoti</p>
+        <h1>${greeting()},<br><em>${esc(me.name)}</em></h1>
+        <p class="lede">Savolni eshiting, taymer bilan gapiring va bir zumda baho hamda tahlil oling.</p>
+      </section>${quota}${examCard('multilevel')}${examCard('ielts')}
+      <p class="foot">Ballar AI bahosi bo‘lib, rasmiy imtihon natijasi hisoblanmaydi.</p>`;
+  },
+  results: () => {
+    const l = answers.filter(a => a.exam === resExam), recent = l.slice(0, 10);
+    const avg = f => recent.length ? recent.reduce((s, a) => s + f(a), 0) / recent.length : 0;
+    const score = avg(a => +a.score), max = resExam === 'ielts' ? 9 : 75;
+    const crit = ['fluency', 'lexical', 'grammar', 'pronunciation'];
+    const c = Object.fromEntries(crit.map(k => [k, Math.round(avg(a => a.detail.criteria[k]) * 10) / 10]));
+    const scoreText = resExam === 'ielts' ? (Math.round(score * 2) / 2).toFixed(1) : Math.round(score);
+    view.innerHTML = topbar() + `<h1 class="page-title">Natijalar</h1>
+      <p class="page-sub">Oxirgi javoblaringiz o‘rtachasi va har bir javob tahlili.</p>
+      <div class="seg" role="tablist" aria-label="Imtihon turi">${[['multilevel', 'Multilevel'], ['ielts', 'IELTS']].map(([e, t]) => `<button type="button" role="tab" aria-selected="${e === resExam}" class="${e === resExam ? 'on' : ''}" onclick="resExam='${e}';PAGES.results()">${t}</button>`).join('')}</div>
+      ${l.length ? `<div class="card summary">
+          <span class="eyebrow">O‘rtacha natija</span>
+          <div class="avg"><span class="num">${scoreText}</span><span class="avg-max">/ ${max}</span></div>
+          <p class="summary-note">Oxirgi ${recent.length} ta javob asosida</p>
+          ${bars(c, max)}
+        </div>
+        <div class="sec-head"><h2>Javoblar</h2><span class="chip">${l.length} ta</span></div>
+        ${l.map(result).join('')}`
+      : `<div class="card empty"><div class="icon">${ICO.results}</div><h2>Hali javob yo‘q</h2><p>Bosh sahifadan biror Part yoki to‘liq mockni boshlab ko‘ring.</p></div>`}`;
+  },
+  recs: () => {
+    const list = answers.filter(a => a.has_audio);
+    view.innerHTML = topbar() + `<h1 class="page-title">Yozuvlar</h1>
+      <p class="page-sub">Saqlangan ovozli javoblaringizni qayta tinglang.</p>
+      ${list.length ? `<div class="sec-head"><h2>Ovozli javoblar</h2><span class="chip">${list.length} ta</span></div>` + list.map(a => `<article class="card rec">
+          <div class="row"><span class="chip chip--accent">${a.exam === 'ielts' ? 'IELTS' : 'Multilevel'} · Part ${esc(a.part)}</span><div class="score-pill score-pill--sm"><b>${+a.score}</b></div></div>
+          <p class="q">${esc(a.question)}</p>
+          <div class="acts"><button type="button" class="btn btn--sm" onclick="play(${Number(a.id)},this)">${ICO.play} Tinglash</button><button type="button" class="btn btn--ghost btn--sm" onclick="del(${Number(a.id)},this)">O‘chirish</button></div>
+        </article>`).join('')
+      : `<div class="card empty"><div class="icon">${ICO.mic}</div><h2>Yozuv yo‘q</h2><p>Imtihon mashqini yakunlaganingizda ovozli javoblaringiz shu yerda saqlanadi.</p></div>`}`;
+  },
+  profile: () => {
+    const left = me?.left ?? 0;
+    const unlimited = !!(me.admin || me.free);
+    const status = me.admin ? '<span class="chip chip--accent">Admin</span>' : me.free ? '<span class="chip chip--ok">Bepul</span>' : '';
+    view.innerHTML = topbar(false) + `<h1 class="page-title">Profil</h1>
+      <p class="page-sub">Telegram hisobingizga bog‘langan ma’lumotlar.</p>
+      <div class="card profile-card">
+        <div class="avatar-lg" aria-hidden="true">${esc(initial(me.name))}</div>
+        <h2>${esc(me.name)}</h2>
+        <p class="profile-handle">${me.username ? '@' + esc(me.username) : 'Telegram foydalanuvchisi'}</p>
+        <p class="profile-id">ID ${esc(me.id)}</p>
+        <div class="chips">${status}<span class="chip">${unlimited ? 'Cheksiz urinishlar' : `${left} ta urinish qoldi`}</span></div>
+      </div>
+      <div class="card info-card">
+        <div class="info-row"><span>Ism</span><b>${esc(me.name)}</b></div>
+        <div class="info-row"><span>Username</span><b>${me.username ? '@' + esc(me.username) : '—'}</b></div>
+        <div class="info-row"><span>Kunlik limit</span><b>${unlimited ? 'Cheksiz' : left + ' ta qoldi'}</b></div>
+        <div class="info-row"><span>Imtihonlar</span><b>IELTS · Multilevel</b></div>
+      </div>
+      <p class="foot">Ism Telegram profilingizdan olinadi va avtomatik yangilanadi.</p>`;
+  }
+};
+
+const bars = (c, max) => Object.entries(c || {}).map(([k, v]) => `<div class="row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div><div class="bar"><i style="width:${Math.min(100, Math.max(0, (+v) / max * 100))}%"></i></div>`).join('');
+
 function result(a) {
-  const d = a.detail, max = a.exam === 'ielts' ? 9 : 75;
-  return `<div class="card"><div class="row"><strong>Part ${esc(a.part)}${d.level ? ', '+d.level : ''}</strong><span class="num" style="font-size:28px">${+a.score}</span></div><p>${esc(a.question)}</p>${a.has_audio !== false ? `<button class="light wide" onclick="play(${a.id},this)">Javobimni tinglash</button>` : ''}<details><summary>Tahlil</summary>${bars(d.criteria,max)}<p>${esc(d.summary)}</p><ul>${d.mistakes.map(m => `<li><s>${esc(m.said)}</s> → <b>${esc(m.better)}</b><br>${esc(m.why)}</li>`).join('')}${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p><b>Siz aytdingiz:</b> ${esc(a.transcript)}</p><p><b>Yaxshiroq variant:</b> ${esc(d.improved)}</p>${d.source==='text'?'<p>Talaffuz matn bo‘yicha taxmin qilindi.</p>':''}</details></div>`;
+  const d = a.detail || {}, max = a.exam === 'ielts' ? 9 : 75;
+  const hasAudio = a.has_audio !== false && a.id != null;
+  const mistakes = Array.isArray(d.mistakes) ? d.mistakes : [];
+  const tips = Array.isArray(d.tips) ? d.tips : [];
+  return `<article class="card rcard">
+    <div class="rcard-head">
+      <div class="rcard-meta"><span class="chip chip--accent">${a.exam === 'ielts' ? 'IELTS' : 'Multilevel'} · Part ${esc(a.part)}</span>${d.level ? `<span class="chip chip--ok">${esc(d.level)}</span>` : ''}</div>
+      <div class="score-pill" aria-label="Ball: ${+a.score}"><b>${+a.score}</b><small>/ ${max}</small></div>
+    </div>
+    <p class="q">${esc(a.question)}</p>
+    ${hasAudio ? `<button type="button" class="btn btn--ghost btn--sm btn--wide" onclick="play(${Number(a.id)},this)">${ICO.play} Javobimni tinglash</button>` : ''}
+    <details>
+      <summary>Tahlil va tavsiyalar</summary>
+      <div class="detail-body">
+        ${bars(d.criteria, max)}
+        ${d.summary ? `<p>${esc(d.summary)}</p>` : ''}
+        ${mistakes.length ? `<ul class="mistakes">${mistakes.map(m => `<li><s>${esc(m.said)}</s> → <b>${esc(m.better)}</b><span>${esc(m.why)}</span></li>`).join('')}</ul>` : ''}
+        ${tips.length ? `<ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        <p><b>Siz aytdingiz:</b> ${esc(a.transcript || '—')}</p>
+        ${d.improved ? `<p><b>Yaxshiroq variant:</b> ${esc(d.improved)}</p>` : ''}
+        ${d.source === 'text' ? '<p>Talaffuz matn bo‘yicha taxmin qilindi.</p>' : ''}
+      </div>
+    </details>
+  </article>`;
 }
+
 async function play(id, btn) {
-  try { const a = new Audio(); a.controls = true; a.src = URL.createObjectURL(await api(`/api/answers/${id}/audio`, {}, true)); btn.closest('.card').append(a); btn.remove(); a.play(); }
-  catch (e) { tg?.showAlert(e.message); }
+  btn.disabled = true;
+  try {
+    const a = new Audio();
+    a.controls = true;
+    a.src = URL.createObjectURL(await api(`/api/answers/${id}/audio`, {}, true));
+    btn.closest('.card').append(a);
+    btn.remove();
+    a.play().catch(() => {});
+  } catch (e) { btn.disabled = false; notify(e.message); }
 }
-async function del(id, btn) { try { await api(`/api/answers/${id}/audio`, { method:'DELETE' }); btn.closest('.card').remove(); } catch (e) { tg?.showAlert(e.message); } }
-
-function askName() {
-  nav.hidden = true;
-  view.innerHTML = `<div class="card" style="margin-top:12vh"><h1>Ismingiz nima?</h1><p>Profil va bosh sahifada shu ism ko‘rinadi.</p><input id="name" maxlength="40" value="${esc(me.name || '')}" placeholder="Ismingiz"><button class="wide" onclick="saveName()">Saqlash</button><p id="err"></p></div>`;
+async function del(id, btn) {
+  btn.disabled = true;
+  try { await api(`/api/answers/${id}/audio`, { method: 'DELETE' }); btn.closest('.card').remove(); }
+  catch (e) { btn.disabled = false; notify(e.message); }
 }
-async function saveName() {
-  try { me = await api('/api/me', json('PUT', { name: document.getElementById('name').value })); go('home'); }
-  catch (e) { document.getElementById('err').textContent = e.message; }
-}
-
 // Admin panel
 let users = [];
 const LABEL = { banned: 'Ban', blocked: 'Bloklangan', free: 'Bepul' };
+const USER_CHIP = { banned: 'chip--bad', blocked: 'chip--warn', free: 'chip--ok' };
 PAGES.admin = () => {
-  view.innerHTML = `<h1>Foydalanuvchilar</h1><input placeholder="Ism, @username yoki ID" oninput="search(this.value)" style="margin:0 0 12px"><div id="list"></div>`;
+  view.innerHTML = topbar() + `<h1 class="page-title">Foydalanuvchilar</h1>
+    <p class="page-sub">Qidirish, vaqtincha bloklash yoki bepul kirish berish.</p>
+    <div class="search">${ICO.search}<input id="adminSearch" type="search" placeholder="Ism, @username yoki ID" oninput="search(this.value)" aria-label="Foydalanuvchilarni qidirish"></div>
+    <div id="list"><div class="card empty"><p>Yuklanmoqda…</p></div></div>`;
   drawUsers();
 };
-const drawUsers = () => document.getElementById('list').innerHTML = users.map(u => `<div class="card" id="u${u.id}"><div class="row"><strong>${esc(u.name || u.first_name || 'Ismsiz')}</strong><span>${LABEL[u.status] || 'Oddiy'}</span></div><p>${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${u.id} · ${u.answers} javob</p>${u.status ? `<p>Sabab: ${esc(u.reason)}${u.until ? '<br>Gacha: ' + new Date(u.until).toLocaleString('ru-RU') : ''}</p>` : ''}<div class="acts">${[['ban','Ban'],['block','Bloklash'],['free','Bepul'],['clear','Tozalash']].map(([a,l]) => `<button class="light" onclick="openForm('${u.id}','${a}')">${l}</button>`).join('')}</div><div class="form"></div></div>`).join('') || '<p>Hech kim topilmadi.</p>';
+const drawUsers = () => {
+  const list = document.getElementById('list');
+  if (!list) return;
+  list.innerHTML = users.map(u => {
+    const name = u.first_name || u.name || 'Ismsiz';
+    const label = LABEL[u.status] || 'Oddiy';
+    return `<article class="card ucard" id="u${esc(u.id)}">
+      <div class="row"><strong>${esc(name)}</strong><span class="chip ${USER_CHIP[u.status] || ''}">${label}</span></div>
+      <p class="meta">${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${esc(u.id)} · ${u.answers} javob</p>
+      ${u.status ? `<p class="reason"><b>Sabab:</b> ${esc(u.reason)}${u.until ? '<br><b>Gacha:</b> ' + new Date(u.until).toLocaleString('ru-RU') : ''}</p>` : ''}
+      <div class="acts">${[['ban', 'Ban'], ['block', 'Bloklash'], ['free', 'Bepul'], ['clear', 'Tozalash']].map(([a, l]) => `<button type="button" class="btn btn--ghost btn--sm" onclick="openForm('${esc(u.id)}','${a}')">${l}</button>`).join('')}</div>
+      <div class="form"></div>
+    </article>`;
+  }).join('') || `<div class="card empty"><div class="icon">${ICO.search}</div><h2>Topilmadi</h2><p>Boshqa ism, username yoki ID bilan urinib ko‘ring.</p></div>`;
+};
 let wait;
-function search(v) { clearTimeout(wait); wait = setTimeout(async () => { try { users = await api('/api/admin/users?q=' + encodeURIComponent(v)); if (tab === 'admin') drawUsers(); } catch (e) { tg?.showAlert(e.message); } }, 300); }
+function search(v) {
+  clearTimeout(wait);
+  wait = setTimeout(async () => {
+    try { users = await api('/api/admin/users?q=' + encodeURIComponent(v)); if (tab === 'admin') drawUsers(); }
+    catch (e) { notify(e.message); }
+  }, 300);
+}
 function openForm(id, action) {
   if (action === 'clear') return act_(id, action);
-  const hours = action === 'ban' ? '' : `<select class="h">${action === 'free' ? '<option value="0">Muddatsiz</option>' : ''}${[[1,'1 soat'],[24,'1 kun'],[72,'3 kun'],[168,'1 hafta'],[720,'30 kun']].map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
-  document.querySelector(`#u${id} .form`).innerHTML = `${hours}<textarea class="r" maxlength="300" placeholder="Nima uchun? (foydalanuvchiga yuboriladi)"></textarea><button class="wide" onclick="act_('${id}','${action}')">Tasdiqlash</button>`;
+  const box = document.querySelector(`#u${CSS.escape(String(id))} .form`);
+  if (!box) return;
+  const hours = action === 'ban' ? '' : `<select class="h" aria-label="Muddat">${action === 'free' ? '<option value="0">Muddatsiz</option>' : ''}${[[1, '1 soat'], [24, '1 kun'], [72, '3 kun'], [168, '1 hafta'], [720, '30 kun']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+  box.innerHTML = `${hours}<textarea class="r" maxlength="300" placeholder="Nima uchun? (foydalanuvchiga yuboriladi)" aria-label="Sabab"></textarea><button type="button" class="btn btn--wide btn--sm" onclick="act_('${esc(id)}','${action}')">Tasdiqlash</button>`;
 }
 async function act_(id, action) {
   const c = document.getElementById('u' + id);
   try {
-    const r = await api('/api/admin/users/' + id, json('POST', { action, hours: c.querySelector('.h')?.value, reason: c.querySelector('.r')?.value }));
-    if (!r.notified) tg?.showAlert('Saqlandi, lekin foydalanuvchiga xabar yuborilmadi.');
+    const r = await api('/api/admin/users/' + encodeURIComponent(id), json('POST', { action, hours: c?.querySelector('.h')?.value, reason: c?.querySelector('.r')?.value }));
+    if (!r.notified) notify('Saqlandi, lekin foydalanuvchiga xabar yuborilmadi.');
     go('admin');
-  } catch (e) { tg?.showAlert(e.message); }
+  } catch (e) { notify(e.message); }
 }
 
 // Imtihon jarayoni
 async function start(exam, parts) {
+  nav.hidden = true;
+  view.innerHTML = `<div class="boot"><div class="boot-mark" aria-hidden="true">S</div><p class="eyebrow">${exam === 'ielts' ? 'IELTS' : 'Multilevel'}</p><p>Savollar tayyorlanmoqda…</p></div>`;
   try {
     const list = [];
-    for (const p of parts) { try { list.push(...await questions(exam, p)); } catch (e) { if (parts.length === 1) throw e; tg?.showAlert(e.message); } }
+    for (const p of parts) {
+      try { list.push(...await questions(exam, p)); }
+      catch (e) { if (parts.length === 1) throw e; notify(e.message); }
+    }
+    if (!list.length) throw new Error('Savollar yuklanmadi.');
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Mikrofonga ruxsat bering.'); });
-    test = { exam, list, i: 0, stream }; drawNav(); show();
+    test = { exam, list, i: 0, stream };
+    drawNav(); show();
   } catch (e) { fail(e, "go('home')"); }
 }
 function show() {
   const x = test.list[test.i];
-  view.innerHTML = `<div class="row"><button class="light" onclick="quit()">Chiqish</button><span>${test.i+1} / ${test.list.length}</span></div><div class="card" style="margin-top:12px"><p>Part ${x.part}</p><h2>${esc(x.q)}</h2>${x.list ? `<ul>${x.list.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}${x.pro ? `<div class="photos"><div><b>For</b><ul>${x.pro.map(s=>`<li>${s}</li>`).join('')}</ul></div><div><b>Against</b><ul>${x.con.map(s=>`<li>${s}</li>`).join('')}</ul></div></div>` : ''}${x.img ? `<img class="pic" src="${x.img}" alt="Solishtirish uchun ikkita rasm"><div class="photos"><b>Picture A</b><b>Picture B</b></div>` : ''}<div class="ring" id="ring"><div><span class="num" id="time"></span><span id="phase"></span></div></div><button class="wide" id="act"></button></div>`;
+  view.innerHTML = `<div class="exam-head"><button type="button" class="btn btn--ghost btn--sm" onclick="quit()">Chiqish</button><span class="exam-progress">Savol ${test.i + 1} / ${test.list.length}</span></div>
+    <article class="card qcard">
+      <span class="eyebrow">Part ${esc(x.part)} · ${test.exam === 'ielts' ? 'IELTS' : 'Multilevel'}</span>
+      <h2>${esc(x.q)}</h2>
+      ${x.list ? `<ul>${x.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+      ${x.pro ? `<div class="arguments"><div><b>For</b><ul>${x.pro.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div><div><b>Against</b><ul>${x.con.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></div>` : ''}
+      ${x.img ? `<div class="photo-pair"><img class="pic" src="${esc(x.img)}" alt="Solishtirish uchun ikkita rasm"><div class="pair-labels"><span>Picture A</span><span>Picture B</span></div></div>` : ''}
+      <div class="timer-wrap"><div class="ring" id="ring" role="timer"><div class="ring-inner"><span class="num" id="time">0:00</span><span class="phase" id="phase"></span></div></div></div>
+      <button type="button" class="btn btn--wide" id="act"></button>
+    </article>`;
   countdown(x.prep, 'Tayyorlaning', record);
   act('Hozir boshlash', record);
 }
 const act = (label, fn) => { const b = document.getElementById('act'); b.textContent = label; b.onclick = fn; };
 function countdown(sec, label, done) {
   clearInterval(test.timer);
-  const end = Date.now() + sec*1000;
+  const end = Date.now() + sec * 1000;
   const tick = () => {
-    const left = Math.max(0, Math.ceil((end - Date.now())/1000));
-    document.getElementById('time').textContent = `${left/60|0}:${String(left%60).padStart(2,'0')}`;
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    document.getElementById('time').textContent = `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`;
     document.getElementById('phase').textContent = label;
-    document.getElementById('ring').style.setProperty('--p', (1 - left/sec)*100);
+    document.getElementById('ring').style.setProperty('--p', (1 - left / sec) * 100);
     if (!left) { clearInterval(test.timer); done(); }
   };
   test.timer = setInterval(tick, 250); tick();
@@ -190,7 +617,7 @@ function record() {
     if (test !== run) return;
     const fd = new FormData();
     fd.append('audio', new Blob(chunks, { type: rec.mimeType }), 'answer');
-    for (const [k,v] of Object.entries({ exam: test.exam, part: x.part, question: x.q + (x.note || '') + (x.list ? ' ' + x.list.join('; ') : ''), seconds: x.sec, duration: Math.round((Date.now()-t0)/1000) })) fd.append(k, v);
+    for (const [k, v] of Object.entries({ exam: test.exam, part: x.part, question: x.q + (x.note || '') + (x.list ? ' ' + x.list.join('; ') : ''), seconds: x.sec, duration: Math.round((Date.now() - t0) / 1000) })) fd.append(k, v);
     test.fd = fd; send();
   };
   rec.start();
@@ -200,13 +627,16 @@ function record() {
 }
 async function send() {
   const run = test, box = document.querySelector('.card');
-  box.innerHTML = '<h2>Javobingiz tekshirilmoqda</h2><p>Bir daqiqagacha vaqt olishi mumkin.</p>';
+  if (!box) return;
+  box.innerHTML = `<div class="thinking"><span class="spinner" aria-hidden="true"></span><h2>Javob baholanmoqda</h2><p>Bir daqiqagacha vaqt olishi mumkin. Sahifani yopmang.</p></div>`;
   try {
-    const a = await api('/api/answers', { method:'POST', body: run.fd });
+    const a = await api('/api/answers', { method: 'POST', body: run.fd });
     if (test !== run) return;
     const last = run.i === run.list.length - 1;
-    box.outerHTML = result(a) + `<button class="wide" onclick="${last ? 'quit()' : 'test.i++;show()'}">${last ? 'Yakunlash' : 'Keyingi savol'}</button>`;
-  } catch (e) { if (test === run) box.innerHTML = `<h2>${esc(e.message)}</h2><p>Yozuvingiz saqlanib turibdi.</p><button class="wide" onclick="send()">Qayta yuborish</button>`; }
+    box.outerHTML = result(a) + `<button type="button" class="btn btn--wide" style="margin-bottom:14px" onclick="${last ? 'quit()' : 'test.i++;show()'}">${last ? 'Yakunlash' : 'Keyingi savol'}</button>`;
+  } catch (e) {
+    if (test === run) box.innerHTML = `<div class="thinking"><h2>Xatolik yuz berdi</h2><p>${esc(e.message)}</p><p>Yozuvingiz saqlanib turibdi.</p><button type="button" class="btn btn--wide" onclick="send()">Qayta yuborish</button></div>`;
+  }
 }
 function quit() {
   const run = test; test = null; clearInterval(run.timer);
@@ -215,11 +645,14 @@ function quit() {
 }
 
 async function boot() {
-  view.innerHTML = '<div class="card"><h2>Yuklanmoqda</h2><p>Server uyqudan uyg‘onishi bir daqiqagacha cho‘zilishi mumkin.</p></div>';
-  try { me = await api('/api/me'); me.name ? go('home') : askName(); }
-  catch (e) { fail(e, 'boot()'); }
+  view.innerHTML = `<div class="boot"><div class="boot-mark" aria-hidden="true">S</div><p class="eyebrow">SpeakUp</p><p>Sahifa yuklanmoqda…</p></div>`;
+  try { await go('home'); } catch (e) { fail(e, 'boot()'); }
 }
 boot();
+
+
 </script>
 </body>
 </html>
+
+
