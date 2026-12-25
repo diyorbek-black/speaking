@@ -1,843 +1,225 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SpeakUp 1.0</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root {
-      --bg: #0f1722;
-      --surface: #182332;
-      --surface-2: #1f2d40;
-      --border: rgba(235, 229, 217, 0.12);
-      --text: #f3eee4;
-      --muted: #9fb0c4;
-      --accent: #e5484d;
-      --cream: #efe8da;
-      --cream-text: #111822;
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      padding-bottom: 84px;
-    }
-    .app { max-width: 520px; margin: 0 auto; padding: 16px 16px 28px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-    .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-    .pill-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      border-radius: 999px; padding: 8px 12px; font-size: 13px; cursor: pointer;
-    }
-    .hero-title { font-size: 30px; font-weight: 700; margin: 4px 0 6px; letter-spacing: -0.03em; }
-    .access-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 999px; font-size: 13px; color: var(--muted);
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; margin-top: 14px;
-    }
-    .section-label {
-      font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--muted); margin: 20px 0 8px; font-weight: 600;
-    }
-    .stat-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .exam-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
-    .clock {
-      width: 46px; height: 46px; border-radius: 50%;
-      border: 2px solid var(--cream); position: relative; flex-shrink: 0;
-      background: var(--surface-2);
-    }
-    .clock::after {
-      content: ""; position: absolute; width: 2px; height: 16px; background: var(--accent);
-      left: 50%; top: 6px; transform: translateX(-50%); transform-origin: bottom;
-    }
-    .btn {
-      width: 100%; border: none; border-radius: 14px; padding: 13px 14px;
-      font-size: 15px; font-weight: 600; cursor: pointer;
-    }
-    .btn-cream { background: var(--cream); color: var(--cream-text); }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-red { background: var(--accent); color: #fff; }
-    .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 12px; }
-    .row { display: flex; gap: 10px; }
-    .step-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
-    .step-num {
-      width: 24px; height: 24px; border-radius: 8px; background: var(--surface-2);
-      display: grid; place-items: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
-    }
-    .disclaimer {
-      margin-top: 14px; padding: 14px; border-radius: 14px;
-      border: 1px solid var(--border); color: var(--muted); font-size: 13px; text-align: center;
-    }
-    .seg { display: flex; gap: 8px; background: var(--surface); padding: 5px; border-radius: 14px; border: 1px solid var(--border); }
-    .seg button {
-      flex: 1; border: none; background: transparent; color: var(--muted);
-      padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer;
-    }
-    .seg button.active { background: var(--cream); color: var(--cream-text); }
-    .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: var(--cream); border-radius: 999px; }
-    .crit-row { margin-top: 12px; }
-    .crit-top { display: flex; justify-content: space-between; font-size: 14px; }
-    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    .chip {
-      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer;
-    }
-    .chip.active { background: var(--cream); color: var(--cream-text); border-color: transparent; font-weight: 600; }
-    .rec-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 10px;
-    }
-    .score-badge {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 18px;
-    }
-    .exam-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 50;
-      overflow-y: auto; padding: 16px; display: none;
-    }
-    .exam-screen.open { display: block; }
-    .timer-big { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .wave { display: flex; align-items: center; gap: 4px; height: 34px; justify-content: center; margin: 12px 0; }
-    .wave span { width: 4px; height: 8px; border-radius: 999px; background: var(--accent); transition: height .12s ease; }
-    textarea, input[type="text"] {
-      width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 15px;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 34, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 30;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted); display: flex; flex-direction: column;
-      align-items: center; gap: 4px; font-size: 12px; cursor: pointer; padding: 4px;
-    }
-    .nav-btn.active { color: var(--text); font-weight: 600; }
-    .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 120; display: none;
-    }
-    .toast.show { display: block; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpeakUp</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--ink:#171a3d;--soft:#60668f;--blue:#3b4ce0;--coral:#ff6a52;--line:#dfe2f5}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:#eef0fc;min-height:100vh;padding:20px 16px calc(110px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 10% 92%,#8f9bff 0,transparent 38%),radial-gradient(circle at 92% 82%,#ffb09f 0,transparent 34%),radial-gradient(circle at 90% 0,#c5ccff 0,transparent 40%)}
+main{max-width:500px;margin:auto}
+h1,h2,.num{font-family:'Bricolage Grotesque',sans-serif;line-height:1.1;letter-spacing:-.02em}
+h1{font-size:34px;margin-bottom:18px}h2{font-size:20px}
+p{color:var(--soft)}
+.card{background:#fff;border-radius:24px;padding:18px;margin-bottom:12px}
+.hero{background:var(--blue);color:#fff}.hero p{color:#dfe2ff}
+button{font:600 15px Figtree,system-ui,sans-serif;border:0;border-radius:16px;padding:13px 16px;background:var(--ink);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid var(--coral)}
+.light{background:#eef0fc;color:var(--ink)}.wide{width:100%;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.part{display:flex;justify-content:space-between;width:100%;text-align:left;margin-top:8px}
+.part small{font-weight:400;opacity:.7}
+input{width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid var(--line);margin-top:14px}
+.num{font-size:42px;font-weight:800}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;margin:auto;display:flex;padding:7px;border-radius:30px;background:rgba(255,255,255,.34);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(23,26,61,.18)}
+nav button{flex:1;background:none;color:var(--soft);font-size:11px;padding:7px 0;border-radius:23px;display:grid;justify-items:center;gap:2px}
+nav button.on{background:rgba(255,255,255,.8);color:var(--blue);box-shadow:0 4px 12px rgba(59,76,224,.18)}
+nav[hidden]{display:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ring{--p:0;width:170px;height:170px;margin:20px auto;border-radius:50%;background:conic-gradient(var(--coral) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring div{width:148px;height:148px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pic{width:100%;border-radius:14px;margin-top:12px}textarea,select{width:100%;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);margin-top:8px}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts button{flex:1;padding:9px}
+.bar{height:8px;border-radius:8px;background:var(--line);margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:8px;background:var(--blue)}
+ul{padding-left:18px;margin-top:8px}audio{width:100%;margin-top:10px}details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+</style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+<main id="view"></main>
+<nav id="nav" hidden></nav>
+<script>
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand(); tg?.setHeaderColor?.('#eef0fc');
+const view = document.getElementById('view'), nav = document.getElementById('nav');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me, answers = [], test = null, tab = 'home', resExam = 'multilevel';
 
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">SpeakUp 1.0</div>
-      <button class="pill-btn" id="queueBtn" onclick="flushQueue()">Sync: 0</button>
-    </div>
+async function api(url, opts = {}, raw) {
+  const r = await fetch(url, { ...opts, headers: { ...opts.headers, 'x-telegram-init-data': tg?.initData || '' } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Ulanishda xato. Qayta urinib ko‘ring.');
+  return raw ? r.blob() : r.json();
+}
+const json = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-    <!-- HOME -->
-    <section id="tab-home">
-      <div class="muted" id="greetingLabel">Good afternoon,</div>
-      <div class="hero-title" id="userName"></div>
-      <div class="access-badge">IELTS & Multilevel Speaking</div>
+// Savollar banki (bank.json)
+let bank;
+const Q = (q, sec, prep, extra) => ({ q, sec, prep, ...extra });
+const BANK = {
+  multilevel: { '1.1': ['Shaxsiy savollar'], '1.2': ['Rasmlarni solishtirish'], '2': ['Cue card'], '3': ['For and against'] },
+  ielts: { '1': ['Introduction'], '2': ['Cue card'], '3': ['Discussion'] }
+};
+const rnd = n => Math.random() * n | 0, pick = a => a[rnd(a.length)];
+const shuffle = a => [...a].sort(() => Math.random() - .5);
+const group = a => { const i = rnd(a.length / 5) * 5; return shuffle(a.slice(i, i + 5)).slice(0, 3); };
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="muted">Last result</div>
-          <div class="stat-val" id="lastResultVal">—</div>
-        </div>
-        <div class="card">
-          <div class="muted">Streak</div>
-          <div class="stat-val" id="streakVal">0 <span class="muted">days</span></div>
-        </div>
-      </div>
-
-      <div class="section-label" id="chooseExamLabel">CHOOSE YOUR EXAM</div>
-
-      <div class="card">
-        <div class="exam-head">
-          <div class="clock"></div>
-          <div>
-            <div style="font-size:20px;font-weight:700;">IELTS Speaking</div>
-            <div class="muted">Band 0–9 · ≈13 min of speaking</div>
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn btn-cream" onclick="openExamMenu('ielts', 'full_mock')">Full mock</button>
-          <button class="btn btn-ghost" onclick="openExamMenu('ielts', 'part_practice')">Part practice</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="exam-head">
-          <div class="clock"></div>
-          <div>
-            <div style="font-size:20px;font-weight:700;">Multilevel Speaking</div>
-            <div class="muted">Score 0–75 · CEFR · ≈10 min of speaking</div>
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn btn-cream" onclick="openExamMenu('multilevel', 'full_mock')">Full mock</button>
-          <button class="btn btn-ghost" onclick="openExamMenu('multilevel', 'part_practice')">Part practice</button>
-        </div>
-      </div>
-
-      <div class="section-label">HOW IT WORKS</div>
-      <div class="card">
-        <div class="step-item"><div class="step-num">1</div><div>Pick a part or a full mock test.</div></div>
-        <div class="step-item"><div class="step-num">2</div><div>Read the question and record your answer.</div></div>
-        <div class="step-item"><div class="step-num">3</div><div>Get scores, corrections, an improved answer and tips.</div></div>
-      </div>
-      <div class="disclaimer">Scores are unofficial AI estimates, not official exam results.</div>
-    </section>
-
-    <!-- RESULTS -->
-    <section id="tab-results" class="hidden">
-      <div class="hero-title">Results</div>
-      <div class="seg" style="margin-bottom:14px;">
-        <button id="resTabMultilevel" onclick="setResultsExam('multilevel')">Multilevel Speaking</button>
-        <button id="resTabIelts" class="active" onclick="setResultsExam('ielts')">IELTS Speaking</button>
-      </div>
-
-      <div class="card">
-        <div class="section-label" style="margin-top:0;">PROGRESS</div>
-        <div class="grid-2" style="grid-template-columns:repeat(3,1fr);gap:8px;">
-          <div><div class="muted">Answers</div><div class="stat-val" id="resAnswers">0</div></div>
-          <div><div class="muted">Speaking time</div><div class="stat-val" id="resTime">0m</div></div>
-          <div><div class="muted">Average</div><div class="stat-val" id="resAvg">0.0</div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div class="muted">Score trend · last 30 answers</div>
-          <div style="font-weight:700;" id="resBest">Best: 0.0</div>
-        </div>
-        <canvas id="trendCanvas" width="460" height="120" style="width:100%;height:120px;margin-top:10px;"></canvas>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div class="muted">Criteria · last 10 answers</div>
-          <div class="muted" id="resPace">Pace: 0 wpm</div>
-        </div>
-        <div id="criteriaList"></div>
-      </div>
-
-      <div class="section-label">ANSWERS</div>
-      <div class="filter-chips" id="resPartChips">
-        <button class="chip active" onclick="setResultsPart(null, this)">All</button>
-        <button class="chip" onclick="setResultsPart(1, this)">Part 1</button>
-        <button class="chip" onclick="setResultsPart(2, this)">Part 2</button>
-        <button class="chip" onclick="setResultsPart(3, this)">Part 3</button>
-      </div>
-      <div id="resAnswersList"></div>
-    </section>
-
-    <!-- RECORDINGS -->
-    <section id="tab-recordings" class="hidden">
-      <div class="hero-title">Recordings</div>
-      <div id="recordingsList"></div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-ghost btn-sm" onclick="changePage(-1)">Prev</button>
-        <button class="btn btn-ghost btn-sm" onclick="changePage(1)">Next</button>
-      </div>
-    </section>
-
-    <!-- PROFILE -->
-    <section id="tab-profile" class="hidden">
-      <div class="hero-title">Profile & Settings</div>
-      <div class="card">
-        <div style="font-size:20px;font-weight:700;" id="profName"></div>
-        <div class="muted" id="profHandle">—</div>
-        <div style="margin-top:14px;font-size:14px;line-height:1.9;">
-          <div>ID: <strong id="profId">—</strong></div>
-          <div>Email: <strong id="profEmail">—</strong></div>
-        </div>
-        <div class="row" style="margin-top:12px;">
-          <button class="btn btn-ghost btn-sm" onclick="openNameOnlyModal()">Change name</button>
-          <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign out</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-label" style="margin-top:0;">INTERFACE LANGUAGE</div>
-        <div class="seg">
-          <button id="langEn" class="active" onclick="setLang('en')">English</button>
-          <button id="langUz" onclick="setLang('uz')">O'zbekcha</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- AUTH MODAL (Google + Ism kiritish) -->
-  <div id="authModal" class="exam-screen" style="z-index:80;">
-    <div class="card" style="max-width:420px;margin:60px auto;">
-      <div style="font-size:24px;font-weight:700;" id="authTitle">Sign in</div>
-      <div class="muted" style="margin:6px 0 16px;" id="authSub">Continue with Google to save your progress.</div>
-
-      <div id="googleStep">
-        <div id="googleBtnWrap" style="display:flex;justify-content:center;margin-bottom:12px;"></div>
-        <div class="muted" style="text-align:center;margin-top:8px;">
-          If Google button doesn't open inside Telegram, open this site in Chrome.
-        </div>
-        <button class="btn btn-ghost" style="margin-top:12px;" onclick="window.open('https://speaking-ol7l.onrender.com', '_blank')">
-          Open in browser
-        </button>
-      </div>
-
-      <div id="nameStep" class="hidden">
-        <label class="muted" for="displayNameInput">Enter your name</label>
-        <input id="displayNameInput" type="text" placeholder="Your name" style="margin-top:8px;" />
-        <button class="btn btn-cream" style="margin-top:12px;" onclick="saveDisplayName()">Save & Continue</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- EXAM MENU / RUNNER MODAL -->
-  <div id="examScreen" class="exam-screen">
-    <div class="topbar">
-      <button class="pill-btn" onclick="closeExam()">✕</button>
-      <div style="font-weight:700;" id="examHeaderTitle">IELTS Speaking</div>
-      <div class="muted" id="examProgress">1 / 1</div>
-    </div>
-
-    <div id="examMenuBox" class="card">
-      <div style="font-size:22px;font-weight:700;" id="menuExamTitle">IELTS Speaking</div>
-      <div class="muted" id="menuExamSub" style="margin-bottom:14px;">Band 0–9</div>
-      <button class="btn btn-cream" onclick="startSequence('full')">Start full mock</button>
-      <div class="section-label">PRACTISE BY PART</div>
-      <div class="card" style="background:var(--surface-2);cursor:pointer;" onclick="startSequence(1)">
-        <strong>Part 1</strong><div class="muted">Introduction and familiar topics · 30 s per answer</div>
-      </div>
-      <div class="card" style="background:var(--surface-2);cursor:pointer;" onclick="startSequence(2)">
-        <strong>Part 2</strong><div class="muted">Long turn with a cue card · 1 min + 2 min</div>
-      </div>
-      <div class="card" style="background:var(--surface-2);cursor:pointer;" onclick="startSequence(3)">
-        <strong>Part 3</strong><div class="muted">Discussion of abstract ideas · 60 s per answer</div>
-      </div>
-    </div>
-
-    <div id="examRunBox" class="hidden">
-      <div class="card">
-        <div class="muted" id="runPartBadge">PART 1 · IELTS · 30 S</div>
-        <div style="font-size:24px;font-weight:700;margin-top:8px;" id="runQuestion"></div>
-        <div class="muted" id="runTopic" style="margin-top:6px;"></div>
-        <ul id="runBullets" style="margin:12px 0 0 18px;color:var(--cream);line-height:1.6;"></ul>
-      </div>
-
-      <div id="notesBox" class="card hidden">
-        <div class="muted" style="margin-bottom:8px;">Private notes</div>
-        <textarea id="cueNotes" placeholder="Jot down keywords..."></textarea>
-      </div>
-
-      <div class="card" style="text-align:center;">
-        <div class="muted" id="timerPhase">Get ready</div>
-        <div class="timer-big" id="timerVal">5</div>
-        <div class="wave" id="waveBars"></div>
-        <button class="btn btn-cream" id="recordBtn" onclick="toggleRecording()">Record answer</button>
-        <div class="muted" style="margin-top:10px;">Speak for at least a few seconds.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>🏠</span><span>Home</span></button>
-    <button class="nav-btn" data-tab="results" onclick="switchTab('results')"><span>📊</span><span>Results</span></button>
-    <button class="nav-btn" data-tab="recordings" onclick="switchTab('recordings')"><span>🎙️</span><span>Recordings</span></button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><span>Profile</span></button>
-  </nav>
-
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-    const initData = tg?.initData || '';
-
-    const BANK = {
-      ielts: {
-        1: [
-          { id: 101, topic: 'Teachers', q: 'Would you like to be a teacher?', sec: 30 },
-          { id: 102, topic: 'Hometown', q: 'Where are you from, and what do you like most about it?', sec: 30 },
-          { id: 103, topic: 'Parks', q: 'Do you like to go to parks?', sec: 30 },
-          { id: 104, topic: 'Travelling', q: 'Do you like travelling?', sec: 30 },
-        ],
-        2: [
-          {
-            id: 201, topic: 'Decision', q: 'Describe an important decision you made', sec: 120, prep: 60,
-            bullets: ['what the decision was', 'when you made it', 'how you made it', 'and explain why it was important']
-          }
-        ],
-        3: [
-          { id: 301, topic: 'Making friends', q: 'What do you think of making friends online?', sec: 60 },
-          { id: 302, topic: 'Education', q: 'Should universities focus more on practical skills or theory?', sec: 60 },
-        ]
-      },
-      multilevel: {
-        1: [{ id: 401, topic: 'Daily routine', q: 'Describe your typical morning routine.', sec: 30 }],
-        2: [{ id: 402, topic: 'Skill', q: 'Describe a skill you learned recently.', sec: 90, prep: 45, bullets: ['what the skill is', 'how you practiced it', 'who helped you', 'how you use it now'] }],
-        3: [{ id: 403, topic: 'Society', q: 'Is remote work better for productivity?', sec: 45 }]
-      }
-    };
-
-    const state = {
-      exam: 'ielts',
-      resultsExam: 'ielts',
-      resultsPart: null,
-      questions: [],
-      qIndex: 0,
-      sessionId: null,
-      recorder: null,
-      chunks: [],
-      recording: false,
-      timerId: null,
-      elapsed: 0,
-      page: 0,
-      recordings: []
-    };
-
-    const waveEl = document.getElementById('waveBars');
-    for (let i = 0; i < 16; i++) waveEl.appendChild(document.createElement('span'));
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+async function questions(exam, part) {
+  bank ||= await fetch('/bank.json').then(r => { if (!r.ok) throw new Error('Savollar yuklanmadi.'); return r.json(); });
+  let list;
+  if (exam === 'ielts') {
+    if (part === '1') list = group(bank.i1).map(q => Q(q, 30, 3));
+    if (part === '2') { const c = pick(bank.i2); list = [Q(c.q, 120, 60, { list: c.list })]; }
+    if (part === '3') list = group(bank.i3).map(q => Q(q, 60, 3));
+  } else {
+    if (part === '1.1') list = shuffle(bank.c11).slice(0, 3).map(q => Q(q, 30, 5));
+    if (part === '1.2') {
+      const i = rnd(bank.c12.length), img = `/assets/part12/${String(i + 1).padStart(2, '0')}.jpg`;
+      list = bank.c12[i].map((q, n) => Q(q, n ? 30 : 45, n ? 5 : 10, { img, note: ' (Two photos were shown to the candidate.)' }));
     }
+    if (part === '2') { const c = pick(bank.c2); list = [Q(c.title, 120, 60, { list: c.qs })]; }
+    if (part === '3') { const c = pick(bank.c3); list = [Q(c.q, 120, 60, { pro: c.pro, con: c.con })]; }
+  }
+  return list.map(x => ({ ...x, part }));
+}
 
-    function getAuthHeaders(extra = {}) {
-      const h = Object.assign({}, extra);
-      const jwt = localStorage.getItem('app_jwt');
-      if (jwt) h['Authorization'] = 'Bearer ' + jwt;
-      if (initData) h['x-telegram-init-data'] = initData;
-      return h;
-    }
+const ICON = {  home:['Home','<path d="M3 11l9-8 9 8M5 9v12h14V9"/>'], results:['Results','<path d="M5 21V11M12 21V4M19 21v-7"/>'], recs:['Recordings','<path d="M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/>'], profile:['Profile','<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"/>'], admin:['Admin','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'] };
+function drawNav() {
+  nav.hidden = !!test || !me?.name;
+  nav.innerHTML = Object.entries(ICON).filter(([k]) => k !== 'admin' || me?.admin).map(([k,[l,i]]) => `<button class="${k===tab?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${i}</svg>${l}</button>`).join('');
+}
+async function go(t) {
+  tab = t; drawNav();
+  try {
+    if (t === 'results' || t === 'recs') answers = await api('/api/answers');
+    if (t === 'home' || t === 'profile') me = await api('/api/me');
+    if (t === 'admin') users = await api('/api/admin/users');
+    if (tab === t) PAGES[t]();
+  } catch (e) { fail(e, `go('${t}')`); }
+}
+const fail = (e, retry) => view.innerHTML = `<div class="card"><h2>${esc(e.message)}</h2><button class="wide" onclick="${retry}">Qayta urinish</button></div>`;
 
-    async function api(path, opts = {}) {
-      const headers = getAuthHeaders(opts.headers || {});
-      const res = await fetch(path, Object.assign({}, opts, { headers }));
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    }
+const card = (exam, title, sub, cls) => `<div class="card ${cls}"><h2>${title}</h2><p>${sub}</p>${Object.entries(BANK[exam]).sort().map(([p,[n]]) => `<button class="part light" onclick="start('${exam}',['${p}'])"><span>Part ${p}</span><small>${n}</small></button>`).join('')}<button class="wide ${cls?'light':''}" onclick="start('${exam}',Object.keys(BANK.${exam}).sort())">To‘liq mock boshlash</button></div>`;
+const PAGES = {
+  home: () => view.innerHTML = `<h1>Salom, ${esc(me.name)}</h1>${card('multilevel','Multilevel Speaking','CEFR, 0–75 ball','hero')}${card('ielts','IELTS Speaking','Band 0–9','')}<p>Ballar AI bahosi, rasmiy natija emas. ${me.free ? 'Sizga cheksiz bepul foydalanish berilgan. Sabab: ' + esc(me.free) : me.admin ? '' : `Bugun ${me.left} ta tekshiruv qoldi.`}</p>`,
+  results: () => {
+    const l = answers.filter(a => a.exam === resExam), avg = f => l.length ? l.slice(0,10).reduce((s,a) => s + f(a), 0) / Math.min(10,l.length) : 0;
+    const score = avg(a => +a.score), max = resExam === 'ielts' ? 9 : 75;
+    view.innerHTML = `<h1>Natijalar</h1><div class="row" style="margin-bottom:12px">${['multilevel','ielts'].map(e => `<button style="flex:1" class="${e===resExam?'':'light'}" onclick="resExam='${e}';PAGES.results()">${e==='ielts'?'IELTS':'Multilevel'}</button>`).join('')}</div>` + (l.length ? `<div class="card"><p>Oxirgi ${Math.min(10,l.length)} javob o‘rtachasi</p><div class="num">${resExam==='ielts'?(Math.round(score*2)/2).toFixed(1):Math.round(score)} / ${max}</div>${bars(Object.fromEntries(['fluency','lexical','grammar','pronunciation'].map(k => [k, Math.round(avg(a => a.detail.criteria[k])*10)/10])), max)}</div>${l.map(result).join('')}` : '<div class="card"><h2>Hali javob yo‘q</h2><p>Home bo‘limidan birorta Part ni boshlang.</p></div>');
+  },
+  recs: () => view.innerHTML = `<h1>Yozuvlar</h1>${answers.filter(a => a.has_audio).map(a => `<div class="card"><div class="row"><strong>${a.exam==='ielts'?'IELTS':'Multilevel'} ${esc(a.part)}</strong><span>${+a.score}</span></div><p>${esc(a.question)}</p><div class="row" style="margin-top:10px"><button onclick="play(${a.id},this)">Tinglash</button><button class="light" onclick="del(${a.id},this)">O‘chirish</button></div></div>`).join('') || '<div class="card"><h2>Yozuv yo‘q</h2></div>'}`,
+  profile: () => view.innerHTML = `<h1>Profil</h1><div class="card"><h2>${esc(me.name)}</h2><p>${me.username ? '@'+esc(me.username) : ''}<br>ID: ${me.id}</p><button class="wide" onclick="askName()">Ismni o‘zgartirish</button></div>`
+};
+const bars = (c, max) => Object.entries(c).map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div><div class="bar"><i style="width:${v/max*100}%"></i></div>`).join('');
+function result(a) {
+  const d = a.detail, max = a.exam === 'ielts' ? 9 : 75;
+  return `<div class="card"><div class="row"><strong>Part ${esc(a.part)}${d.level ? ', '+d.level : ''}</strong><span class="num" style="font-size:28px">${+a.score}</span></div><p>${esc(a.question)}</p>${a.has_audio !== false ? `<button class="light wide" onclick="play(${a.id},this)">Javobimni tinglash</button>` : ''}<details><summary>Tahlil</summary>${bars(d.criteria,max)}<p>${esc(d.summary)}</p><ul>${d.mistakes.map(m => `<li><s>${esc(m.said)}</s> → <b>${esc(m.better)}</b><br>${esc(m.why)}</li>`).join('')}${d.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p><b>Siz aytdingiz:</b> ${esc(a.transcript)}</p><p><b>Yaxshiroq variant:</b> ${esc(d.improved)}</p>${d.source==='text'?'<p>Talaffuz matn bo‘yicha taxmin qilindi.</p>':''}</details></div>`;
+}
+async function play(id, btn) {
+  try { const a = new Audio(); a.controls = true; a.src = URL.createObjectURL(await api(`/api/answers/${id}/audio`, {}, true)); btn.closest('.card').append(a); btn.remove(); a.play(); }
+  catch (e) { tg?.showAlert(e.message); }
+}
+async function del(id, btn) { try { await api(`/api/answers/${id}/audio`, { method:'DELETE' }); btn.closest('.card').remove(); } catch (e) { tg?.showAlert(e.message); } }
 
-    function applyUserProfile(u) {
-      const name = (u?.first_name || localStorage.getItem('display_name') || '').trim();
-      if (name) {
-        localStorage.setItem('display_name', name);
-        document.getElementById('userName').textContent = name;
-        document.getElementById('profName').textContent = name;
-      }
-      if (u?.username) document.getElementById('profHandle').textContent = '@' + u.username;
-      if (u?.telegram_id) document.getElementById('profId').textContent = u.telegram_id;
-      if (u?.email) document.getElementById('profEmail').textContent = u.email;
-    }
+function askName() {
+  nav.hidden = true;
+  view.innerHTML = `<div class="card" style="margin-top:12vh"><h1>Ismingiz nima?</h1><p>Profil va bosh sahifada shu ism ko‘rinadi.</p><input id="name" maxlength="40" value="${esc(me.name || '')}" placeholder="Ismingiz"><button class="wide" onclick="saveName()">Saqlash</button><p id="err"></p></div>`;
+}
+async function saveName() {
+  try { me = await api('/api/me', json('PUT', { name: document.getElementById('name').value })); go('home'); }
+  catch (e) { document.getElementById('err').textContent = e.message; }
+}
 
-    function openAuthModal(showNameStep) {
-      document.getElementById('authModal').classList.add('open');
-      document.getElementById('googleStep').classList.toggle('hidden', showNameStep);
-      document.getElementById('nameStep').classList.toggle('hidden', !showNameStep);
-      document.getElementById('authTitle').textContent = showNameStep ? 'What is your name?' : 'Sign in';
-      document.getElementById('authSub').textContent = showNameStep
-        ? 'This name will appear on your Home and Profile pages.'
-        : 'Continue with Google to save your progress.';
-    }
+// Admin panel
+let users = [];
+const LABEL = { banned: 'Ban', blocked: 'Bloklangan', free: 'Bepul' };
+PAGES.admin = () => {
+  view.innerHTML = `<h1>Foydalanuvchilar</h1><input placeholder="Ism, @username yoki ID" oninput="search(this.value)" style="margin:0 0 12px"><div id="list"></div>`;
+  drawUsers();
+};
+const drawUsers = () => document.getElementById('list').innerHTML = users.map(u => `<div class="card" id="u${u.id}"><div class="row"><strong>${esc(u.name || u.first_name || 'Ismsiz')}</strong><span>${LABEL[u.status] || 'Oddiy'}</span></div><p>${u.username ? '@' + esc(u.username) + ' · ' : ''}ID ${u.id} · ${u.answers} javob</p>${u.status ? `<p>Sabab: ${esc(u.reason)}${u.until ? '<br>Gacha: ' + new Date(u.until).toLocaleString('ru-RU') : ''}</p>` : ''}<div class="acts">${[['ban','Ban'],['block','Bloklash'],['free','Bepul'],['clear','Tozalash']].map(([a,l]) => `<button class="light" onclick="openForm('${u.id}','${a}')">${l}</button>`).join('')}</div><div class="form"></div></div>`).join('') || '<p>Hech kim topilmadi.</p>';
+let wait;
+function search(v) { clearTimeout(wait); wait = setTimeout(async () => { try { users = await api('/api/admin/users?q=' + encodeURIComponent(v)); if (tab === 'admin') drawUsers(); } catch (e) { tg?.showAlert(e.message); } }, 300); }
+function openForm(id, action) {
+  if (action === 'clear') return act_(id, action);
+  const hours = action === 'ban' ? '' : `<select class="h">${action === 'free' ? '<option value="0">Muddatsiz</option>' : ''}${[[1,'1 soat'],[24,'1 kun'],[72,'3 kun'],[168,'1 hafta'],[720,'30 kun']].map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+  document.querySelector(`#u${id} .form`).innerHTML = `${hours}<textarea class="r" maxlength="300" placeholder="Nima uchun? (foydalanuvchiga yuboriladi)"></textarea><button class="wide" onclick="act_('${id}','${action}')">Tasdiqlash</button>`;
+}
+async function act_(id, action) {
+  const c = document.getElementById('u' + id);
+  try {
+    const r = await api('/api/admin/users/' + id, json('POST', { action, hours: c.querySelector('.h')?.value, reason: c.querySelector('.r')?.value }));
+    if (!r.notified) tg?.showAlert('Saqlandi, lekin foydalanuvchiga xabar yuborilmadi.');
+    go('admin');
+  } catch (e) { tg?.showAlert(e.message); }
+}
 
-    function openNameOnlyModal() {
-      document.getElementById('displayNameInput').value = localStorage.getItem('display_name') || '';
-      openAuthModal(true);
-    }
+// Imtihon jarayoni
+async function start(exam, parts) {
+  try {
+    const list = [];
+    for (const p of parts) { try { list.push(...await questions(exam, p)); } catch (e) { if (parts.length === 1) throw e; tg?.showAlert(e.message); } }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => { throw new Error('Mikrofonga ruxsat bering.'); });
+    test = { exam, list, i: 0, stream }; drawNav(); show();
+  } catch (e) { fail(e, "go('home')"); }
+}
+function show() {
+  const x = test.list[test.i];
+  view.innerHTML = `<div class="row"><button class="light" onclick="quit()">Chiqish</button><span>${test.i+1} / ${test.list.length}</span></div><div class="card" style="margin-top:12px"><p>Part ${x.part}</p><h2>${esc(x.q)}</h2>${x.list ? `<ul>${x.list.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}${x.pro ? `<div class="photos"><div><b>For</b><ul>${x.pro.map(s=>`<li>${s}</li>`).join('')}</ul></div><div><b>Against</b><ul>${x.con.map(s=>`<li>${s}</li>`).join('')}</ul></div></div>` : ''}${x.img ? `<img class="pic" src="${x.img}" alt="Solishtirish uchun ikkita rasm"><div class="photos"><b>Picture A</b><b>Picture B</b></div>` : ''}<div class="ring" id="ring"><div><span class="num" id="time"></span><span id="phase"></span></div></div><button class="wide" id="act"></button></div>`;
+  countdown(x.prep, 'Tayyorlaning', record);
+  act('Hozir boshlash', record);
+}
+const act = (label, fn) => { const b = document.getElementById('act'); b.textContent = label; b.onclick = fn; };
+function countdown(sec, label, done) {
+  clearInterval(test.timer);
+  const end = Date.now() + sec*1000;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((end - Date.now())/1000));
+    document.getElementById('time').textContent = `${left/60|0}:${String(left%60).padStart(2,'0')}`;
+    document.getElementById('phase').textContent = label;
+    document.getElementById('ring').style.setProperty('--p', (1 - left/sec)*100);
+    if (!left) { clearInterval(test.timer); done(); }
+  };
+  test.timer = setInterval(tick, 250); tick();
+}
+function record() {
+  const x = test.list[test.i], chunks = [], rec = new MediaRecorder(test.stream, { audioBitsPerSecond: 32000 }), t0 = Date.now(), run = test;
+  test.rec = rec;
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => {
+    if (test !== run) return;
+    const fd = new FormData();
+    fd.append('audio', new Blob(chunks, { type: rec.mimeType }), 'answer');
+    for (const [k,v] of Object.entries({ exam: test.exam, part: x.part, question: x.q + (x.note || '') + (x.list ? ' ' + x.list.join('; ') : ''), seconds: x.sec, duration: Math.round((Date.now()-t0)/1000) })) fd.append(k, v);
+    test.fd = fd; send();
+  };
+  rec.start();
+  const stop = () => { clearInterval(test.timer); if (rec.state !== 'inactive') rec.stop(); };
+  countdown(x.sec, 'Gapiring', stop);
+  act('To‘xtatish va yuborish', stop);
+}
+async function send() {
+  const run = test, box = document.querySelector('.card');
+  box.innerHTML = '<h2>Javobingiz tekshirilmoqda</h2><p>Bir daqiqagacha vaqt olishi mumkin.</p>';
+  try {
+    const a = await api('/api/answers', { method:'POST', body: run.fd });
+    if (test !== run) return;
+    const last = run.i === run.list.length - 1;
+    box.outerHTML = result(a) + `<button class="wide" onclick="${last ? 'quit()' : 'test.i++;show()'}">${last ? 'Yakunlash' : 'Keyingi savol'}</button>`;
+  } catch (e) { if (test === run) box.innerHTML = `<h2>${esc(e.message)}</h2><p>Yozuvingiz saqlanib turibdi.</p><button class="wide" onclick="send()">Qayta yuborish</button>`; }
+}
+function quit() {
+  const run = test; test = null; clearInterval(run.timer);
+  if (run.rec?.state === 'recording') run.rec.stop();
+  run.stream.getTracks().forEach(t => t.stop()); go('home');
+}
 
-    async function handleGoogleCredential(response) {
-      try {
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential: response.credential })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Google auth failed');
-        localStorage.setItem('app_jwt', data.token);
-        applyUserProfile(data.user);
-        document.getElementById('displayNameInput').value = data.user?.first_name || '';
-        openAuthModal(true);
-      } catch (e) {
-        toast('Google login error: ' + e.message);
-      }
-    }
-
-    async function saveDisplayName() {
-      const name = document.getElementById('displayNameInput').value.trim();
-      if (!name) return toast('Please enter your name');
-      localStorage.setItem('display_name', name);
-      document.getElementById('userName').textContent = name;
-      document.getElementById('profName').textContent = name;
-
-      if (localStorage.getItem('app_jwt') || initData) {
-        try {
-          const u = await api('/api/auth/profile', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ display_name: name })
-          });
-          applyUserProfile(u);
-        } catch (_) {}
-      }
-      document.getElementById('authModal').classList.remove('open');
-      toast('Saved!');
-    }
-
-    function signOut() {
-      localStorage.removeItem('app_jwt');
-      localStorage.removeItem('display_name');
-      document.getElementById('userName').textContent = '';
-      document.getElementById('profName').textContent = '';
-      document.getElementById('profEmail').textContent = '—';
-      openAuthModal(false);
-    }
-
-    // IndexedDB offline backup
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open('speakup_db', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('pending', { keyPath: 'id', autoIncrement: true });
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function savePendingRecording(item) {
-      const db = await openDB();
-      db.transaction('pending', 'readwrite').objectStore('pending').add(item);
-      await updateQueueCount();
-    }
-    async function updateQueueCount() {
-      const db = await openDB();
-      const all = await new Promise(r => {
-        const req = db.transaction('pending').objectStore('pending').getAll();
-        req.onsuccess = () => r(req.result || []);
-      });
-      document.getElementById('queueBtn').textContent = `Sync: ${all.length}`;
-    }
-    async function flushQueue() {
-      if (!initData && !localStorage.getItem('app_jwt')) return toast('Sign in first');
-      const db = await openDB();
-      const store = db.transaction('pending', 'readwrite').objectStore('pending');
-      const all = await new Promise(r => { const q = store.getAll(); q.onsuccess = () => r(q.result || []); });
-      for (const item of all) {
-        try {
-          const fd = new FormData();
-          fd.append('audio', item.blob, 'answer.webm');
-          fd.append('answer_id', item.answerId || 1);
-          await api('/api/recordings', { method: 'POST', body: fd });
-          store.delete(item.id);
-        } catch (_) { break; }
-      }
-      await updateQueueCount();
-      toast('Synced');
-    }
-
-    function switchTab(tab) {
-      ['home', 'results', 'recordings', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      if (tab === 'results') renderResults();
-      if (tab === 'recordings') renderRecordings();
-    }
-
-    function setLang(lang) {
-      document.getElementById('langEn').classList.toggle('active', lang === 'en');
-      document.getElementById('langUz').classList.toggle('active', lang === 'uz');
-      document.getElementById('greetingLabel').textContent = lang === 'uz' ? 'Xayrli kun,' : 'Good afternoon,';
-      document.getElementById('chooseExamLabel').textContent = lang === 'uz' ? 'IMTIHONNI TANLANG' : 'CHOOSE YOUR EXAM';
-    }
-
-    function openExamMenu(exam) {
-      state.exam = exam;
-      document.getElementById('examHeaderTitle').textContent = exam === 'ielts' ? 'IELTS Speaking' : 'Multilevel Speaking';
-      document.getElementById('menuExamTitle').textContent = exam === 'ielts' ? 'IELTS Speaking' : 'Multilevel Speaking';
-      document.getElementById('menuExamSub').textContent = exam === 'ielts' ? 'Band 0–9' : 'Score 0–75 · CEFR';
-      document.getElementById('examMenuBox').classList.remove('hidden');
-      document.getElementById('examRunBox').classList.add('hidden');
-      document.getElementById('examScreen').classList.add('open');
-    }
-    function closeExam() {
-      stopTimer();
-      stopMediaTracks();
-      document.getElementById('examScreen').classList.remove('open');
-    }
-
-    async function startSequence(partOrFull) {
-      const bank = BANK[state.exam];
-      state.questions = partOrFull === 'full'
-        ? [...bank[1].map(x => ({ ...x, part: 1 })), ...bank[2].map(x => ({ ...x, part: 2 })), ...bank[3].map(x => ({ ...x, part: 3 }))]
-        : (bank[partOrFull] || bank[1]).map(x => ({ ...x, part: partOrFull }));
-      state.qIndex = 0;
-
-      if (initData || localStorage.getItem('app_jwt')) {
-        try {
-          const s = await api('/api/sessions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ exam_type: state.exam, mode: partOrFull === 'full' ? 'full_mock' : 'part_practice' })
-          });
-          state.sessionId = s.id;
-        } catch (_) {}
-      }
-      document.getElementById('examMenuBox').classList.add('hidden');
-      document.getElementById('examRunBox').classList.remove('hidden');
-      loadQuestion();
-    }
-
-    function loadQuestion() {
-      stopTimer();
-      const item = state.questions[state.qIndex];
-      if (!item) { closeExam(); toast('Test completed!'); switchTab('results'); return; }
-      document.getElementById('examProgress').textContent = `${state.qIndex + 1} / ${state.questions.length}`;
-      document.getElementById('runPartBadge').textContent = `PART ${item.part} · ${state.exam.toUpperCase()} · ${item.sec} S`;
-      document.getElementById('runQuestion').textContent = item.q;
-      document.getElementById('runTopic').textContent = item.topic ? `Topic: ${item.topic}` : '';
-      const ul = document.getElementById('runBullets');
-      ul.innerHTML = '';
-      if (item.bullets) item.bullets.forEach(b => { const li = document.createElement('li'); li.textContent = b; ul.appendChild(li); });
-      document.getElementById('notesBox').classList.toggle('hidden', item.part !== 2);
-
-      const recBtn = document.getElementById('recordBtn');
-      recBtn.className = 'btn btn-cream';
-      recBtn.textContent = 'Record answer';
-      state.recording = false;
-
-      if (item.part === 1) runCountdown(5, 'Get ready', () => startRecording(item.sec));
-      else if (item.part === 2) runCountdown(item.prep || 60, 'Preparation', () => startRecording(item.sec));
-      else {
-        document.getElementById('timerPhase').textContent = 'Ready';
-        document.getElementById('timerVal').textContent = formatSec(item.sec);
-      }
-    }
-
-    function formatSec(s) {
-      const m = Math.floor(s / 60), r = s % 60;
-      return m ? `${m}:${String(r).padStart(2, '0')}` : `${r}`;
-    }
-    function stopTimer() { clearInterval(state.timerId); state.timerId = null; }
-    function runCountdown(seconds, label, onDone) {
-      let left = seconds;
-      document.getElementById('timerPhase').textContent = label;
-      document.getElementById('timerVal').textContent = left;
-      stopTimer();
-      state.timerId = setInterval(() => {
-        left -= 1;
-        document.getElementById('timerVal').textContent = left;
-        if (left <= 0) { stopTimer(); onDone(); }
-      }, 1000);
-    }
-    async function toggleRecording() {
-      const item = state.questions[state.qIndex];
-      if (!state.recording) await startRecording(item.sec);
-      else await stopAndSubmit();
-    }
-    function stopMediaTracks() {
-      if (state.recorder?.stream) state.recorder.stream.getTracks().forEach(t => t.stop());
-    }
-    async function startRecording(maxSec) {
-      if (state.recording) return;
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        state.chunks = [];
-        const rec = new MediaRecorder(stream);
-        rec.ondataavailable = e => { if (e.data.size > 0) state.chunks.push(e.data); };
-        rec.start();
-        state.recorder = rec;
-        state.recording = true;
-        state.elapsed = 0;
-
-        const btn = document.getElementById('recordBtn');
-        btn.className = 'btn btn-red';
-        btn.textContent = '■ Stop and submit';
-
-        let left = maxSec;
-        document.getElementById('timerPhase').textContent = 'Recording';
-        document.getElementById('timerVal').textContent = formatSec(left);
-        stopTimer();
-        state.timerId = setInterval(() => {
-          left -= 1;
-          state.elapsed += 1;
-          document.getElementById('timerVal').textContent = formatSec(Math.max(0, left));
-          waveEl.querySelectorAll('span').forEach(sp => { sp.style.height = (6 + Math.random() * 26) + 'px'; });
-          if (left <= 0) stopAndSubmit();
-        }, 1000);
-      } catch (err) {
-        toast('Microphone permission denied');
-      }
-    }
-
-    async function stopAndSubmit() {
-      stopTimer();
-      const item = state.questions[state.qIndex];
-      const duration = Math.max(1, state.elapsed);
-      let blob = new Blob([], { type: 'audio/webm' });
-
-      if (state.recorder && state.recorder.state !== 'inactive') {
-        blob = await new Promise(resolve => {
-          state.recorder.onstop = () => resolve(new Blob(state.chunks, { type: state.recorder.mimeType || 'audio/webm' }));
-          state.recorder.stop();
-        });
-      }
-      stopMediaTracks();
-      state.recording = false;
-
-      if (blob.size < 200) { toast('Empty recording — try again'); loadQuestion(); return; }
-
-      const estWords = Math.max(5, Math.round((duration / 60) * 115));
-      state.recordings.unshift({
-        id: Date.now(), part: item.part, exam_type: state.exam,
-        score: state.exam === 'ielts' ? 5.5 : 48, question_text: item.q,
-        duration_seconds: duration, word_count: estWords,
-        session_date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-
-      if (initData || localStorage.getItem('app_jwt')) {
-        try {
-          const ans = await api('/api/answers', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              session_id: state.sessionId, question_id: item.id, part: item.part,
-              answer_index: state.qIndex + 1, duration_seconds: duration, word_count: estWords
-            })
-          });
-          const fd = new FormData();
-          fd.append('audio', blob, `part${item.part}.webm`);
-          fd.append('answer_id', ans.id);
-          await api('/api/recordings', { method: 'POST', body: fd });
-          toast('Saved & uploaded');
-        } catch (_) {
-          await savePendingRecording({ blob, answerId: null });
-          toast('Saved offline — will sync');
-        }
-      } else {
-        toast('Saved locally');
-      }
-      state.qIndex += 1;
-      loadQuestion();
-    }
-
-    function setResultsExam(ex) {
-      state.resultsExam = ex;
-      document.getElementById('resTabIelts').classList.toggle('active', ex === 'ielts');
-      document.getElementById('resTabMultilevel').classList.toggle('active', ex === 'multilevel');
-      renderResults();
-    }
-    function setResultsPart(part, el) {
-      state.resultsPart = part;
-      document.querySelectorAll('#resPartChips .chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderResults();
-    }
-    function renderResults() {
-      const list = state.recordings.filter(r => r.exam_type === state.resultsExam && (!state.resultsPart || r.part === state.resultsPart));
-      const totalSec = list.reduce((a, b) => a + (b.duration_seconds || 0), 0);
-      const avg = list.length ? (list.reduce((a, b) => a + Number(b.score || 0), 0) / list.length).toFixed(1) : '0.0';
-      const best = list.length ? Math.max(...list.map(r => Number(r.score || 0))).toFixed(1) : '0.0';
-
-      document.getElementById('resAnswers').textContent = list.length;
-      document.getElementById('resTime').textContent = Math.max(0, Math.round(totalSec / 60)) + 'm';
-      document.getElementById('resAvg').textContent = avg;
-      document.getElementById('resBest').textContent = 'Best: ' + best;
-      document.getElementById('resPace').textContent = list.length ? 'Pace: 115 wpm' : 'Pace: 0 wpm';
-
-      const criteria = [['Grammar', 5.0], ['Vocabulary', 5.0], ['Fluency', 5.5], ['Coherence', 5.0], ['Pronunciation', 5.5]];
-      document.getElementById('criteriaList').innerHTML = criteria.map(([name, val]) => `
-        <div class="crit-row">
-          <div class="crit-top"><span>${name}</span><strong>${val.toFixed(1)}</strong></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${(val / 9) * 100}%"></div></div>
-        </div>
-      `).join('');
-
-      document.getElementById('resAnswersList').innerHTML = list.map(r => `
-        <div class="rec-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong>Part ${r.part}</strong> · <span class="muted">${r.session_date}</span></div>
-            <div class="score-badge">${r.score}</div>
-          </div>
-          <div style="margin-top:8px;">${r.question_text}</div>
-          <div class="muted" style="margin-top:6px;">${r.duration_seconds}s · ${r.word_count} words</div>
-        </div>
-      `).join('') || '<div class="muted">No answers yet.</div>';
-    }
-
-    function renderRecordings() {
-      const slice = state.recordings.slice(state.page * 5, state.page * 5 + 5);
-      document.getElementById('recordingsList').innerHTML = slice.map(r => `
-        <div class="rec-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong>Part ${r.part}</strong> · <span class="muted">${r.session_date}</span></div>
-            <div class="score-badge">${r.score}</div>
-          </div>
-          <div style="margin-top:8px;">${r.question_text}</div>
-          <div class="row" style="margin-top:10px;">
-            <button class="btn btn-ghost btn-sm" onclick="deleteRecording(${r.id})">Delete</button>
-          </div>
-        </div>
-      `).join('') || '<div class="muted">No recordings yet.</div>';
-    }
-
-    async function deleteRecording(id) {
-      state.recordings = state.recordings.filter(r => r.id !== id);
-      if (initData || localStorage.getItem('app_jwt')) {
-        try { await api('/api/recordings/' + id, { method: 'DELETE' }); } catch (_) {}
-      }
-      renderRecordings();
-    }
-    function changePage(d) {
-      const maxPage = Math.max(0, Math.ceil(state.recordings.length / 5) - 1);
-      state.page = Math.min(maxPage, Math.max(0, state.page + d));
-      renderRecordings();
-    }
-
-    // Boot
-    (async function boot() {
-      await updateQueueCount();
-
-      // Google Client ID ni backend'dan olish va tugmani chizish
-      try {
-        const cfg = await fetch('/api/config').then(r => r.json());
-        if (cfg.googleClientId && window.google?.accounts?.id) {
-          google.accounts.id.initialize({
-            client_id: cfg.googleClientId,
-            callback: handleGoogleCredential
-          });
-          google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), {
-            theme: 'outline', size: 'large', width: 320
-          });
-        }
-      } catch (_) {}
-
-      const savedName = localStorage.getItem('display_name');
-      if (savedName) applyUserProfile({ first_name: savedName });
-
-      if (initData || localStorage.getItem('app_jwt')) {
-        try {
-          const u = await api('/api/auth/me', { method: 'POST' });
-          applyUserProfile(u);
-          if (!u.first_name && !savedName) openAuthModal(true);
-        } catch (_) {}
-      } else {
-        openAuthModal(false);
-      }
-    })();
-  </script>
+async function boot() {
+  view.innerHTML = '<div class="card"><h2>Yuklanmoqda</h2><p>Server uyqudan uyg‘onishi bir daqiqagacha cho‘zilishi mumkin.</p></div>';
+  try { me = await api('/api/me'); me.name ? go('home') : askName(); }
+  catch (e) { fail(e, 'boot()'); }
+}
+boot();
+</script>
 </body>
 </html>

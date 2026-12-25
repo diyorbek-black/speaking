@@ -1,260 +1,97 @@
 import express from 'express';
-import pg from 'pg';
-import cors from 'cors';
-import helmet from 'helmet';
 import multer from 'multer';
+import pg from 'pg';
 import crypto from 'crypto';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { OAuth2Client } from 'google-auth-library';
-import jwt from 'jsonwebtoken';
+import { evaluate } from './ai.js';
+import { finalize } from './scoring.js';
+import { adminRoutes, botRoutes, isAdmin, status } from './admin.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const front = path.join(path.dirname(fileURLToPath(import.meta.url)), '../frontend');
+const { BOT_TOKEN = '', DATABASE_URL = '', PORT = 3000 } = process.env;
+const LIMIT = Number(process.env.DAILY_LIMIT || 20);
+const pool = new pg.Pool({ connectionString: DATABASE_URL, ssl: DATABASE_URL.includes('supabase') ? { rejectUnauthorized: false } : undefined });
+const q = async (sql, p) => (await pool.query(sql, p)).rows;
 
-const { Pool } = pg;
+await q(`CREATE TABLE IF NOT EXISTS sp_users (tg_id BIGINT PRIMARY KEY, username TEXT, name TEXT, created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE IF NOT EXISTS sp_answers (id SERIAL PRIMARY KEY, tg_id BIGINT REFERENCES sp_users(tg_id) ON DELETE CASCADE,
+ exam TEXT, part TEXT, question TEXT, seconds INT, words INT, score NUMERIC, transcript TEXT, detail JSONB,
+ audio BYTEA, mime TEXT, hidden BOOLEAN DEFAULT false, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE sp_users ADD COLUMN IF NOT EXISTS first_name TEXT, ADD COLUMN IF NOT EXISTS status TEXT, ADD COLUMN IF NOT EXISTS until TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS reason TEXT;
+ALTER TABLE sp_users ENABLE ROW LEVEL SECURITY; ALTER TABLE sp_answers ENABLE ROW LEVEL SECURITY;`);
+
+function telegramUser(initData) {
+  const p = new URLSearchParams(initData);
+  const hash = p.get('hash') || '';
+  p.delete('hash');
+  const data = [...p].map(([k, v]) => `${k}=${v}`).sort().join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const good = crypto.createHmac('sha256', secret).update(data).digest('hex');
+  if (!BOT_TOKEN || hash.length !== good.length || !crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(good))) return null;
+  if (Date.now() / 1000 - Number(p.get('auth_date')) > 86400) return null;
+  return JSON.parse(p.get('user') || 'null');
+}
 
 const app = express();
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: [
-          "'self'",
-          "'unsafe-inline'",
-          'https://telegram.org',
-          'https://accounts.google.com',
-        ],
-        scriptSrcAttr: ["'unsafe-inline'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://accounts.google.com'],
-        frameSrc: ["'self'", 'https://accounts.google.com'],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-        mediaSrc: ["'self'", 'data:', 'blob:'],
-        connectSrc: [
-          "'self'",
-          'https://telegram.org',
-          'https://accounts.google.com',
-          'https://speaking-ol7l.onrender.com',
-        ],
-        frameAncestors: [
-          "'self'",
-          'https://web.telegram.org',
-          'https://*.telegram.org',
-        ],
-      },
-    },
-    crossOriginEmbedderPolicy: false,
-  })
-);
-app.use(cors());
 app.use(express.json());
-
-const PORT = process.env.PORT || 3000;
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
-const JWT_SECRET = process.env.JWT_SECRET || 'speakup_change_me_secret_2026';
-
-const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('supabase.co')
-    ? { rejectUnauthorized: false }
-    : undefined,
-});
-
-const upload = multer({ dest: 'uploads/' });
-fs.mkdirSync('uploads', { recursive: true });
-
-// Telegram initData tekshirish
-function verifyInitData(initData) {
-  try {
-    if (!BOT_TOKEN) return false;
-    const url = new URL('https://example.com?' + initData);
-    const hash = url.searchParams.get('hash');
-    url.searchParams.delete('hash');
-
-    const dataCheckString = Array.from(url.searchParams.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([k, v]) => `${k}=${v}`)
-      .join('\n');
-
-    const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
-    const computed = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
-
-    return computed === hash;
-  } catch (e) {
-    return false;
+const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: 'Server xatosi. Qayta urinib ko‘ring.' }); });
+const guard = (req, res, next) => wrap(async () => {
+  const u = telegramUser(req.get('x-telegram-init-data') || '');
+  if (!u) return res.status(401).json({ error: 'Ilovani Telegram bot ichidan oching.' });
+  [req.user] = await q('INSERT INTO sp_users (tg_id, username, first_name) VALUES ($1,$2,$3) ON CONFLICT (tg_id) DO UPDATE SET username=$2, first_name=$3 RETURNING *', [u.id, u.username || null, u.first_name || null]);
+  const st = status(req.user);
+  if (!isAdmin(u.id) && (st === 'banned' || st === 'blocked')) {
+    const until = req.user.until ? ` (${new Date(req.user.until).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent' })} gacha)` : '';
+    return res.status(403).json({ error: `${st === 'banned' ? 'Siz ban qilingansiz' : 'Siz vaqtincha bloklangansiz' + until}. Sabab: ${req.user.reason}` });
   }
-}
-
-// Universal auth: Telegram initData YOKI Google JWT
-async function auth(req, res, next) {
-  try {
-    const authHeader = req.headers.authorization || '';
-    if (authHeader.startsWith('Bearer ')) {
-      const token = authHeader.slice(7);
-      const decoded = jwt.verify(token, JWT_SECRET);
-      const r = await pool.query('SELECT * FROM users WHERE id = $1', [decoded.uid]);
-      if (r.rows.length === 0) return res.status(401).json({ error: 'User not found' });
-      req.appUser = r.rows[0];
-      return next();
-    }
-
-    const initData = req.headers['x-telegram-init-data'];
-    if (initData && verifyInitData(initData)) {
-      const url = new URL('https://example.com?' + initData);
-      const tgUser = JSON.parse(url.searchParams.get('user') || '{}');
-      let r = await pool.query('SELECT * FROM users WHERE telegram_id = $1', [tgUser.id]);
-      if (r.rows.length === 0) {
-        const lang = (tgUser.language_code || 'uz').startsWith('uz') ? 'uz' : 'en';
-        r = await pool.query(
-          `INSERT INTO users (telegram_id, username, first_name, language)
-           VALUES ($1, $2, $3, $4) RETURNING *`,
-          [tgUser.id, tgUser.username || null, tgUser.first_name || '', lang]
-        );
-      }
-      req.appUser = r.rows[0];
-      return next();
-    }
-
-    return res.status(401).json({ error: 'Unauthorized' });
-  } catch (e) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-}
-
-// Frontend'ga Google Client ID ni berish
-app.get('/api/config', (req, res) => {
-  res.json({ googleClientId: GOOGLE_CLIENT_ID });
-});
-
-// Google orqali kirish
-app.post('/api/auth/google', async (req, res) => {
-  try {
-    const { credential } = req.body;
-    if (!credential || !GOOGLE_CLIENT_ID) {
-      return res.status(400).json({ error: 'Google auth is not configured' });
-    }
-    const ticket = await googleClient.verifyIdToken({
-      idToken: credential,
-      audience: GOOGLE_CLIENT_ID,
-    });
-    const payload = ticket.getPayload();
-    const googleSub = payload.sub;
-    const email = payload.email || '';
-
-    let r = await pool.query('SELECT * FROM users WHERE google_sub = $1', [googleSub]);
-    if (r.rows.length === 0) {
-      r = await pool.query(
-        `INSERT INTO users (google_sub, email, first_name, language)
-         VALUES ($1, $2, '', 'en') RETURNING *`,
-        [googleSub, email]
-      );
-    }
-    const user = r.rows[0];
-    const token = jwt.sign({ uid: user.id, googleSub }, JWT_SECRET, { expiresIn: '30d' });
-    res.json({ token, user });
-  } catch (e) {
-    res.status(401).json({ error: 'Invalid Google token' });
-  }
-});
-
-// Foydalanuvchi ma'lumotini olish
-app.post('/api/auth/me', auth, async (req, res) => {
-  res.json(req.appUser);
-});
-
-// Ismni yangilash (Google yoki Telegram'dan keyin)
-app.patch('/api/auth/profile', auth, async (req, res) => {
-  try {
-    const displayName = String(req.body.display_name || '').trim().slice(0, 60);
-    if (!displayName) return res.status(400).json({ error: 'Name required' });
-    const r = await pool.query(
-      'UPDATE users SET first_name = $1 WHERE id = $2 RETURNING *',
-      [displayName, req.appUser.id]
-    );
-    res.json(r.rows[0]);
-  } catch (e) {
-    res.status(500).json({ error: 'Database error' });
-  }
-});
-
-app.get('/api/questions', auth, async (req, res) => {
-  const { exam_type = 'ielts', part } = req.query;
-  let q = 'SELECT * FROM questions WHERE exam_type = $1';
-  const params = [exam_type];
-  if (part) { q += ' AND part = $2'; params.push(part); }
-  q += ' ORDER BY id';
-  const result = await pool.query(q, params);
-  res.json(result.rows);
-});
-
-app.post('/api/sessions', auth, async (req, res) => {
-  const { exam_type, mode } = req.body;
-  const result = await pool.query(
-    'INSERT INTO test_sessions (user_id, exam_type, mode) VALUES ($1,$2,$3) RETURNING *',
-    [req.appUser.id, exam_type, mode]
-  );
-  res.json(result.rows[0]);
-});
-
-app.post('/api/answers', auth, async (req, res) => {
-  const { session_id, question_id, part, answer_index, duration_seconds, word_count } = req.body;
-  const result = await pool.query(
-    `INSERT INTO answers (session_id, question_id, part, answer_index, duration_seconds, word_count)
-     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-    [session_id, question_id, part, answer_index, duration_seconds, word_count]
-  );
-  res.json(result.rows[0]);
-});
-
-app.post('/api/recordings', auth, upload.single('audio'), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No audio file' });
-  const { answer_id } = req.body;
-  const result = await pool.query(
-    `INSERT INTO recordings (answer_id, file_url, file_name, mime_type, size_bytes, duration_seconds)
-     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-    [answer_id, `/uploads/${req.file.filename}`, req.file.originalname, req.file.mimetype, req.file.size, 0]
-  );
-  res.json(result.rows[0]);
-});
-
-app.get('/api/recordings', auth, async (req, res) => {
-  const result = await pool.query(
-    `SELECT r.*, a.part, a.score, q.question_text, q.exam_type, s.created_at as session_date
-     FROM recordings r
-     JOIN answers a ON r.answer_id = a.id
-     JOIN test_sessions s ON a.session_id = s.id
-     JOIN questions q ON a.question_id = q.id
-     WHERE s.user_id = $1
-     ORDER BY r.uploaded_at DESC`,
-    [req.appUser.id]
-  );
-  res.json(result.rows);
-});
-
-app.delete('/api/recordings/:id', auth, async (req, res) => {
-  await pool.query(
-    `DELETE FROM recordings WHERE id = $1 AND answer_id IN (SELECT a.id FROM answers a JOIN test_sessions s ON a.session_id = s.id WHERE s.user_id = $2)`,
-    [req.params.id, req.appUser.id]
-  );
-  res.json({ ok: true });
-});
-
-app.use('/uploads', express.static('uploads'));
-app.use(express.static(path.join(__dirname, '../frontend')));
+  next();
+})(req, res);
+const used = async id => (await q(`SELECT count(*)::int n FROM sp_answers WHERE tg_id=$1 AND created_at > now() - interval '24 hours'`, [id]))[0].n;
+const me = async u => ({ name: u.name, username: u.username, id: String(u.tg_id), admin: isAdmin(u.tg_id),
+  free: status(u) === 'free' ? u.reason : null, left: Math.max(0, LIMIT - await used(u.tg_id)) });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/me', guard, wrap(async (req, res) => res.json(await me(req.user))));
+app.put('/api/me', guard, wrap(async (req, res) => {
+  const name = String(req.body.name || '').trim().slice(0, 40);
+  if (name.length < 2) return res.status(400).json({ error: 'Ismingizni kiriting.' });
+  const [u] = await q('UPDATE sp_users SET name=$1 WHERE tg_id=$2 RETURNING *', [name, req.user.tg_id]);
+  res.json(await me(u));
+}));
 
-app.post('/webhook', express.json(), async (req, res) => {
-  res.sendStatus(200);
-});
-
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/index.html'));
-});
-
-app.listen(PORT, () => console.log(`SpeakUp backend on :${PORT}`));
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4e6 } });
+const busy = new Set();
+app.post('/api/answers', guard, upload.single('audio'), wrap(async (req, res) => {
+  const { exam, part, question } = req.body;
+  const seconds = Number(req.body.seconds), duration = Math.min(Number(req.body.duration) || 0, seconds);
+  if (!req.file || !['ielts', 'multilevel'].includes(exam) || ![30, 45, 60, 120].includes(seconds)) return res.status(400).json({ error: 'Yozuv to‘liq kelmadi.' });
+  const id = req.user.tg_id;
+  if (busy.has(id)) return res.status(429).json({ error: 'Oldingi javob hali tekshirilmoqda.' });
+  busy.add(id);
+  try {
+    if (status(req.user) !== 'free' && !isAdmin(id) && await used(id) >= LIMIT) return res.status(429).json({ error: 'Kunlik limit tugadi.' });
+    const raw = await evaluate(req.file.buffer, req.file.mimetype, { exam, part, question: String(question).slice(0, 700), seconds, duration });
+    const r = finalize(raw, { exam, seconds });
+    r.detail.source = raw.source;
+    const [row] = await q(`INSERT INTO sp_answers (tg_id,exam,part,question,seconds,words,score,transcript,detail,audio,mime)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,exam,part,question,seconds,words,score,transcript,detail,created_at`,
+      [id, exam, part, question, duration, r.words, r.score, raw.transcript || '', r.detail, req.file.buffer, req.file.mimetype]);
+    res.json(row);
+  } finally { busy.delete(id); }
+}));
+app.get('/api/answers', guard, wrap(async (req, res) => res.json(await q(`SELECT id,exam,part,question,seconds,words,score,transcript,detail,created_at,audio IS NOT NULL AS has_audio
+  FROM sp_answers WHERE tg_id=$1 ORDER BY id DESC LIMIT 100`, [req.user.tg_id]))));
+app.get('/api/answers/:id/audio', guard, wrap(async (req, res) => {
+  const [r] = await q('SELECT audio,mime FROM sp_answers WHERE id=$1 AND tg_id=$2', [Number(req.params.id) || 0, req.user.tg_id]);
+  if (!r?.audio) return res.sendStatus(404);
+  res.type(r.mime).send(r.audio);
+}));
+app.delete('/api/answers/:id/audio', guard, wrap(async (req, res) => {
+  await q('UPDATE sp_answers SET audio=NULL WHERE id=$1 AND tg_id=$2', [Number(req.params.id) || 0, req.user.tg_id]);
+  res.json({ ok: true });
+}));
+adminRoutes(app, q, guard, wrap);
+await botRoutes(app, q, wrap);
+app.use(express.static(front));
+app.listen(PORT, () => console.log('SpeakUp :' + PORT));
