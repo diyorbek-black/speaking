@@ -215,6 +215,10 @@ details[open] summary::after{transform:rotate(-135deg)}
 /* Recordings */
 .rec{padding:16px 18px;border-radius:var(--r-lg)}
 .rec .q{font-size:14px;color:var(--ink-2);line-height:1.48;margin:10px 0 12px}
+.transcript{margin:12px 0 14px;padding:11px 13px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.transcript-label{display:block;font:800 9.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.transcript-text{font-size:13.5px;line-height:1.55;color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.transcript-empty{color:var(--muted);font-style:italic}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 audio{width:100%;height:40px;margin-top:10px}
 
@@ -378,6 +382,8 @@ const I18N = {
     'recs.delete': 'Delete',
     'recs.emptyTitle': 'No recordings',
     'recs.emptySub': 'Your spoken answers are saved here once you finish an exam practice.',
+    'transcript.label': 'Transcript',
+    'transcript.empty': 'No transcript available.',
     'profile.title': 'Profile',
     'profile.sub': 'Details linked to your Telegram account.',
     'profile.telegramUser': 'Telegram user',
@@ -517,6 +523,8 @@ const I18N = {
     'recs.delete': 'O‘chirish',
     'recs.emptyTitle': 'Yozuv yo‘q',
     'recs.emptySub': 'Imtihon mashqini yakunlaganingizda ovozli javoblaringiz shu yerda saqlanadi.',
+    'transcript.label': 'Transkripsiya',
+    'transcript.empty': 'Transkripsiya mavjud emas.',
     'profile.title': 'Profil',
     'profile.sub': 'Telegram hisobingizga bog‘langan ma’lumotlar.',
     'profile.telegramUser': 'Telegram foydalanuvchisi',
@@ -720,6 +728,10 @@ const examCard = exam => {
 };
 
 const critLabel = k => tr('crit.' + k) === 'crit.' + k ? String(k).replace(/_/g, ' ') : tr('crit.' + k);
+const transcriptBlock = (a, labelKey) => {
+  const said = String(a.transcript || '').trim();
+  return `<div class="transcript"><span class="transcript-label">${esc(tr(labelKey))}</span><p class="transcript-text">${said ? esc(said) : `<span class="transcript-empty">${esc(tr('transcript.empty'))}</span>`}</p></div>`;
+};
 
 const PAGES = {
   home: () => {
@@ -764,6 +776,7 @@ const PAGES = {
       ${list.length ? `<div class="sec-head"><h2>${esc(tr('recs.heading'))}</h2><span class="chip">${esc(tr('results.count', { n: list.length }))}</span></div>` + list.map(a => `<article class="card rec">
           <div class="row"><span class="chip chip--accent">${a.exam === 'ielts' ? 'IELTS' : 'Multilevel'} · Part ${esc(a.part)}</span><div class="score-pill score-pill--sm"><b>${+a.score}</b></div></div>
           <p class="q">${esc(a.question)}</p>
+          ${transcriptBlock(a, 'transcript.label')}
           <div class="acts"><button type="button" class="btn btn--sm" onclick="play(${Number(a.id)},this)">${ICO.play} ${esc(tr('recs.play'))}</button><button type="button" class="btn btn--ghost btn--sm" onclick="del(${Number(a.id)},this)">${esc(tr('recs.delete'))}</button></div>
         </article>`).join('')
       : `<div class="card empty"><div class="icon">${ICO.mic}</div><h2>${esc(tr('recs.emptyTitle'))}</h2><p>${esc(tr('recs.emptySub'))}</p></div>`}`;
@@ -805,6 +818,7 @@ function result(a) {
     </div>
     <p class="q">${esc(a.question)}</p>
     ${hasAudio ? `<button type="button" class="btn btn--ghost btn--sm btn--wide" onclick="play(${Number(a.id)},this)">${ICO.play} ${esc(tr('result.play'))}</button>` : ''}
+    ${transcriptBlock(a, 'result.youSaid')}
     <details>
       <summary>${esc(tr('result.details'))}</summary>
       <div class="detail-body">
@@ -812,7 +826,6 @@ function result(a) {
         ${d.summary ? `<p>${esc(d.summary)}</p>` : ''}
         ${mistakes.length ? `<ul class="mistakes">${mistakes.map(m => `<li><s>${esc(m.said)}</s> → <b>${esc(m.better)}</b><span>${esc(m.why)}</span></li>`).join('')}</ul>` : ''}
         ${tips.length ? `<ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-        <p><b>${esc(tr('result.youSaid'))}</b> ${esc(a.transcript || '—')}</p>
         ${d.improved ? `<p><b>${esc(tr('result.better'))}</b> ${esc(d.improved)}</p>` : ''}
         ${d.source === 'text' ? `<p>${esc(tr('result.textSource'))}</p>` : ''}
       </div>

@@ -43,9 +43,17 @@ const chat = (url, keyName, model, content) => withKeys(keyName, async key => {
 });
 
 export async function evaluate(file, mime, ctx) {
-  try { return { ...await gemini(file, mime, ctx), source: 'audio' }; }
+  let audio = null;
+  try { audio = await gemini(file, mime, ctx); }
   catch (e) { console.warn('Gemini:', e.message); }
-  const transcript = await transcribe(file, mime);
+  if (audio) {
+    if (!String(audio.transcript || '').trim()) {
+      try { audio.transcript = await transcribe(file, mime); }
+      catch (e) { console.warn('Groq transcribe:', e.message); }
+    }
+    return { ...audio, transcript: String(audio.transcript || '').trim(), source: 'audio' };
+  }
+  const transcript = String(await transcribe(file, mime) || '').trim();
   const content = `${prompt(ctx)}\nYou only have the transcript; estimate pronunciation conservatively.\nTranscript: """${transcript}"""`;
   let r;
   try { r = await chat('https://api.groq.com/openai/v1/chat/completions', 'GROQ_API_KEYS', 'openai/gpt-oss-120b', content); }
